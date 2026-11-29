@@ -533,8 +533,8 @@ impl Manifest {
         }
         if self.format > FORMAT {
             return Err(self.invalid(format!(
-                "written for package format {}, and this Concat reads up to {FORMAT}: \
-                 a newer Concat is needed",
+                "written for package format {}, and this 守密人 reads up to {FORMAT}: \
+                 a newer 守密人 is needed",
                 self.format
             )));
         }

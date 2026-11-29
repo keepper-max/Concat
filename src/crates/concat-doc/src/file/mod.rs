@@ -222,7 +222,7 @@ impl fmt::Display for Refused {
             ),
             Refused::Later(edition) => write!(
                 f,
-                "this project was saved by a later Concat, in edition {edition} of its format; \
+                "this project was saved by a later 守密人, in edition {edition} of its format; \
                  this one reads edition {EDITION}"
             ),
             Refused::Needs(features) => {

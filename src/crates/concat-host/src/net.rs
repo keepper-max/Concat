@@ -80,9 +80,9 @@ impl Cause {
     /// language from the cause itself.
     pub fn describe(self) -> String {
         match self {
-            Cause::Blocked => "something on this computer blocked Concat from the network - \
+            Cause::Blocked => "something on this computer blocked 守密人 from the network - \
                                a firewall, an antivirus or a VPN; the browser may be allowed \
-                               where Concat is not"
+                               where 守密人 is not"
                 .to_owned(),
             Cause::Offline => "this computer is not connected to the internet".to_owned(),
             Cause::Dns => "the server's name could not be looked up".to_owned(),
