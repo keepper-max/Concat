@@ -473,7 +473,11 @@ mod tests {
         bases
             .iter()
             .flat_map(|base| {
-                ["io.github.keeppermax.shoumiren", "io.github.keeppermax.shoumiren.dev"].map(|id| {
+                [
+                    "io.github.keeppermax.shoumiren",
+                    "io.github.keeppermax.shoumiren.dev",
+                ]
+                .map(|id| {
                     base.join(id)
                         .join("cutout-models")
                         .join("realesr-general-x4v3.onnx")
