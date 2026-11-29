@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest an idea for Concat
+about: Suggest an idea for 守密人
 title: ''
 labels: ''
 assignees: ''

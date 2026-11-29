@@ -6,7 +6,7 @@
 # The result is a prefix - include/ and lib/ - that concat-media's bindings
 # take through FFMPEG_DIR, and whose dylibs the release bundles into the
 # app. It replaces Homebrew's FFmpeg, which is GPL and carries x264 and
-# x265: Concat encodes H.264 and HEVC on VideoToolbox alone, AAC on
+# x265: 守密人 encodes H.264 and HEVC on VideoToolbox alone, AAC on
 # AudioToolbox, and links nothing GPL. Built for the machine's own
 # architecture, natively - an Apple silicon runner for arm64, an Intel one
 # for x86_64.

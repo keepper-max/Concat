@@ -4,7 +4,7 @@
 # was not in the folder, an old DirectML.dll found in System32 instead of
 # a new one (#303), an instruction an Ivy Bridge does not have (#313).
 #
-#   scripts/ci/smoke-windows.ps1 -Bundle stage\Concat-<version>-windows-<arch> [-Sde path\to\sde.exe]
+#   scripts/ci/smoke-windows.ps1 -Bundle stage\守密人-<version>-windows-<arch> [-Sde path\to\sde.exe]
 #
 # 1. Every DLL any program or library in the folder imports is either in
 #    the folder or one Windows itself provides. A DLL that only happens to
@@ -85,12 +85,12 @@ function Show-Crash($file, $since) {
   Write-Host "  (Windows recorded no Application Error event for $exe)"
 }
 
-# The log Concat wrote for a run that started at $since, whole: the 60
+# The log 守密人 wrote for a run that started at $since, whole: the 60
 # lines of output a failure shows end at the failure, and the reason for
 # it can be far above (#824 - the first device loss came before the
 # export's first line).
 function Find-Log($since) {
-  $folder = Join-Path $env:LOCALAPPDATA "app.concat.editor\logs"
+  $folder = Join-Path $env:LOCALAPPDATA "io.github.keeppermax.shoumiren\logs"
   Get-ChildItem $folder -Filter "concat-*.log" -ErrorAction SilentlyContinue |
     Where-Object { $_.LastWriteTime -ge $since.AddSeconds(-2) } |
     Sort-Object LastWriteTime -Descending | Select-Object -First 1

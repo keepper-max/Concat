@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 <!-- SPDX-FileCopyrightText: 2026 Jareer Abdullah -->
 
-# Concat for Android (Kotlin + Jetpack Compose)
+# 守密人 for Android (Kotlin + Jetpack Compose)
 
 The native phone app: Compose screens over the Rust engine
 (`src/crates/concat-mobile`). The app edits only through the editor's
@@ -45,7 +45,7 @@ folder, and so does CI's `android-native` job. `EngineFactory` loads
 On Windows, set `JAVA_HOME` to Android Studio's `jbr` and point
 `local.properties` at the SDK (`sdk.dir=C:/Users/<you>/AppData/Local/Android/Sdk`).
 
-This is the app that ships as `app.concat.editor`, the Slint app's id, so
+This is the app that ships as `io.github.keeppermax.shoumiren`, the Slint app's id, so
 it installs over it as an update: same key (CI signs a release with the
 repository's), a version code that continues the old numbering (see
 `app/build.gradle.kts`), and the same folders, so projects in recents,

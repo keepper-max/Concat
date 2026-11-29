@@ -700,7 +700,7 @@ mod tests {
             return;
         };
         let support = std::path::Path::new(&home).join("Library/Application Support");
-        let Some(bytes) = ["app.concat.editor", "org.standalones.concat"]
+        let Some(bytes) = ["io.github.keeppermax.shoumiren", "io.github.keeppermax.shoumiren.dev"]
             .iter()
             .map(|id| {
                 support

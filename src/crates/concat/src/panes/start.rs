@@ -94,12 +94,12 @@ pub fn shown<'a>(
     shown
 }
 
-/// The official site, which the guides and the developer docs are pages of.
-const SITE: &str = "https://concat.standalones.org";
-/// Concat's home on the web: its library and its forum.
-const HOME: &str = "https://concatapp.com/";
+/// The fork's project home; its README is the local build guide.
+const SITE: &str = "https://github.com/keepper-max/Concat";
+/// The fork's project home; no upstream community is presented as ours.
+const HOME: &str = "https://github.com/keepper-max/Concat";
 /// The repository: the code, the issues, the releases.
-pub const REPOSITORY: &str = "https://github.com/jub0t/Concat";
+pub const REPOSITORY: &str = "https://github.com/keepper-max/Concat";
 
 /// Where each of the launch screen's links goes, by the name the screen
 /// sends. One table, so a moved page is one line here. Every address is a
@@ -108,13 +108,13 @@ pub const REPOSITORY: &str = "https://github.com/jub0t/Concat";
 /// "shortcuts" is not here: it opens Settings, not a page.
 pub fn link(name: &str) -> Option<String> {
     Some(match name {
-        "guides" => format!("{SITE}/guides/"),
-        "report" => format!("{SITE}/guides/report-a-problem/"),
+        "guides" => format!("{SITE}#readme"),
+        "report" => format!("{SITE}/issues"),
         "github" => REPOSITORY.to_owned(),
         // The gradient card: Concat's home on the web.
         "website" => HOME.to_owned(),
         // The invite the README carries.
-        "discord" => "https://discord.gg/DVuPfpXfqP".to_owned(),
+        "discord" => format!("{REPOSITORY}/issues"),
         // The notes for the release this build is, under the tag the
         // release workflow pushes.
         "release-notes" => format!("{REPOSITORY}/releases/tag/v{}", env!("CARGO_PKG_VERSION")),
@@ -189,8 +189,8 @@ fn default_location() -> String {
 /// and on Linux it is called what the desktop's language calls it.
 fn location_on(desktop: Option<PathBuf>, home: impl Fn(&str) -> String) -> String {
     desktop
-        .map(|desktop| desktop.join("Concat").to_string_lossy().into_owned())
-        .unwrap_or_else(|| home("Desktop/Concat"))
+        .map(|desktop| desktop.join("守密人").to_string_lossy().into_owned())
+        .unwrap_or_else(|| home("Desktop/守密人"))
 }
 
 /// What an unnamed project is called, in the interface's language: the name
@@ -601,9 +601,9 @@ mod tests {
         let home = |name: &str| format!("/home/{name}");
         assert_eq!(
             PathBuf::from(location_on(Some(PathBuf::from("/desk")), home)),
-            Path::new("/desk").join("Concat")
+            Path::new("/desk").join("守密人")
         );
-        assert_eq!(location_on(None, home), "/home/Desktop/Concat");
+        assert_eq!(location_on(None, home), "/home/Desktop/守密人");
     }
 
     /// The next untitled name skips every folder already there, and starts

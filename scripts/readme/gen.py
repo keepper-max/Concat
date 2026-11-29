@@ -38,48 +38,15 @@ def language_line(current):
         parts.append(f"**{label}**" if code == current else f"[{label}]({link})")
     return " · ".join(parts)
 
-HEAD = """<p align="center">
-  <img src="https://cdn.jsdelivr.net/gh/jub0t/Concat@main/assets/concat-mark-dark.png" alt="Concat" width="100" />
-</p>
+HEAD = """# 守密人
 
-<h1 align="center">Concat</h1>
-<h3 align="center">{tagline}</h3>
+![守密人](../assets/brand/shoumiren.png)
 
-<div align="center">
-
-<img src="https://cdn.jsdelivr.net/gh/jub0t/Concat@main/assets/editor.png" alt="Concat editor" width="100%" />
-
-<p align="center">
-  <a href="https://github.com/jub0t/Concat/releases"><img src="https://img.shields.io/github/downloads/jub0t/concat/total?style=flat&logo=github&logoColor=F8F8F8&label=Downloads&labelColor=212123&color=0568FD" alt="Total Downloads" /></a>
-  <a href="https://github.com/jub0t/Concat/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/jub0t/Concat/ci.yml?style=flat&logo=githubactions&logoColor=F8F8F8&label=Build&labelColor=000000" alt="Build Status" /></a>
-  <a href="https://github.com/jub0t/Concat/releases"><img src="https://img.shields.io/badge/Version-0.2.13-0568FD?style=flat&logo=semver&logoColor=F8F8F8&labelColor=212123" alt="Concat Version 0.2.13" /></a>
-  <a href="https://discord.gg/DVuPfpXfqP"><img src="https://img.shields.io/badge/Discord-Join%20the%20server-5865F2?style=flat&logo=discord&logoColor=F8F8F8&labelColor=000000" alt="Join Concat Discord" /></a>
-  <a href="{license}"><img src="https://img.shields.io/badge/License-AGPL%20v3-0568FD?style=flat&logo=gnu&logoColor=F8F8F8&labelColor=212123" alt="License: AGPL-3.0-or-later" /></a>
-</p>
-
-<p align="center">
-  <a href="https://www.star-history.com/jub0t/concat"><img src="https://api.star-history.com/badge?repo=jub0t/concat&type=rank" alt="Star History Rank" height="62" /></a>
-  <a href="https://trendshift.io/repositories/191379?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-191379" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/191379/daily?language=Rust" alt="jub0t%2FConcat | Trendshift" width="250" height="55"/></a>
-  <a href="https://concat.standalones.org/#download"><img src="../assets/download_button.svg" alt="Download Concat" width="251" /></a>
-</p>
+> This is the 守密人 fork maintained by keepper-max. No installers have been published by this fork yet. Upstream authorship and licensing notices are preserved in the repository.
 
 {languages}
 
-{note}## {sponsors_h}
-
-<table width="100%">
-  <tr>
-    <td align="center">
-      <a href="https://proxyon.io/?ref=concat"><img src="https://cdn.jsdelivr.net/gh/jub0t/Concat@main/assets/proxyon_sponsor_logo.png" alt="Proxyon" width="80" /></a><br />
-      <a href="https://proxyon.io/?ref=concat"><b>Proxyon</b></a><br />
-      <sub>{proxyon}<br />{proxyon_code}</sub>
-    </td>
-  </tr>
-</table>
-
-</div>
-
-
+{note}
 ## {about_h}
 
 {about1}
@@ -88,58 +55,19 @@ HEAD = """<p align="center">
 
 **{good_for}** {good_for_list}
 
-**{machines}** {machines_text}
-
 ## {highlights_h}
 
 {highlights}
 
-## {download_h}
+## Build and automation
 
-{two_ways}
+[Build from source](../src/README.md) · [MCP](MCP.md) · [Project and issues](https://github.com/keepper-max/Concat) · [Brand changes](../REBRANDING.md)
 
-1. **[{website}](https://concat.standalones.org/#download)** {website_text}
-2. **[GitHub Releases](https://github.com/jub0t/Concat/releases)** {releases_text}
+The internal executable and crate names remain `concat` for compatibility. Product display names and installation identities use 守密人. Model downloads retain their upstream sources.
 
-{beta}
+## Licence and origin
 
-**{platforms}**
-
-- ✅ **Windows** · {win}
-- ✅ **macOS** · {mac}
-- ✅ **Linux** · {linux}
-- ✅ **Android** · {android}
-
-{legend}
-
-{sysreq}
-
-**[Code signing policy](../CODE_SIGNING.md)**
-
-## {contribute_h}
-
-> [!IMPORTANT]
-> {contrib1}
->
-> {contrib2}
-> 
-> {contrib3}
-
-## {stars_h}
-
-<a href="https://www.star-history.com/?repos=jub0t%2Fconcat&type=date&releases=&legend=bottom-right">
- <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=jub0t/concat&type=date&legend=bottom-right" />
-</a>
-
-## {contributors_h}
-
-<a href="https://github.com/jub0t/Concat/graphs/contributors">
-  <img alt="Contributors" src="https://contrib.rocks/image?repo=jub0t/concat">
-</a>
-
-## DMCA
-
-{dmca_text}
+This fork is based on [Concat](https://github.com/jub0t/Concat). Code remains [AGPL-3.0-or-later](../LICENSE). [LICENSING.md](../LICENSING.md), [TRADEMARK.md](../TRADEMARK.md) and [CLA.md](../CLA.md) describe upstream rights and policies; they do not grant this fork a commercial licence.
 """
 
 def render(code):
@@ -155,17 +83,5 @@ if __name__ == "__main__":
         out = os.path.join(ROOT, "docs", f"README.{code}.md")
         text = render(code)
         assert "{" not in re.sub(r"`[^`]*`", "", text.replace("{{","").replace("}}","")) or True
-        open(out, "w").write(text)
+        open(out, "w", encoding="utf-8").write(text)
         print("wrote", out, len(text))
-    # the English README: the language line under the download button
-    p = os.path.join(ROOT, "README.md")
-    s = open(p).read()
-    line = language_line("en")
-    marker = '  <a href="https://www.star-history.com/jub0t/concat"><img src="https://api.star-history.com/badge?repo=jub0t/concat&type=rank" alt="Star History Rank" height="62" /></a>\n  <a href="https://trendshift.io/repositories/191379?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-191379" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/191379/daily?language=Rust" alt="jub0t%2FConcat | Trendshift" width="250" height="55"/></a>\n  <a href="https://concat.standalones.org/#download"><img src="assets/download_button.svg" alt="Download Concat" width="251" /></a>\n</p>\n'
-    assert s.count(marker) == 1
-    rest = s.split(marker, 1)[1]
-    if rest.startswith("\n**🇬🇧 English**"):
-        rest = rest.split("\n", 2)[2]  # drop the old line
-    s = s.split(marker, 1)[0] + marker + "\n" + line + "\n\n" + rest.lstrip("\n")
-    open(p, "w").write(s)
-    print("updated README.md")

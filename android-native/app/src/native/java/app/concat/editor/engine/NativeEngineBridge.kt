@@ -44,7 +44,7 @@ class NativeEngineBridge(context: Context) : EngineBridge {
         // Slint app used (its XDG bases were the files folder, under the
         // host's identifier), so an update over it keeps every project in
         // recents, the downloaded models and the settings.
-        val home = File(context.filesDir, "app.concat.editor").apply { mkdirs() }
+        val home = File(context.filesDir, "io.github.keeppermax.shoumiren").apply { mkdirs() }
         api = EditorApi(
             home.absolutePath,
             home.absolutePath,

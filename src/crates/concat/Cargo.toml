@@ -5,7 +5,7 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 publish = false
-description = "Concat, the editor window: the Slint front end that drives the engine."
+description = "守密人, the editor window: the Slint front end that drives the engine."
 
 # The product's name is the binary's name, unsuffixed: `concat` is what a
 # user launches, and the concat-* crates are what it is made of. The window
@@ -101,7 +101,7 @@ concat-render = { workspace = true, features = ["gpu"] }
 concat-host = { workspace = true, features = ["gpu"] }
 concat-worker.workspace = true
 concat-speech = { workspace = true, features = ["beats", "chatterbox", "isolate"] }
-# The Settings sheet's Automation page: the Concat API on a socket while the
+# The Settings sheet's Automation page: the 守密人 API on a socket while the
 # window is open, as JSON-RPC lines.
 concat-server.workspace = true
 concat-api.workspace = true
