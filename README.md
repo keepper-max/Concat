@@ -11,18 +11,21 @@
 - GPU 预览、硬件编码与视频导出。
 - MCP、JSON-RPC 与命令行自动化接口。
 
-功能继承自上游；本分支当前完成品牌调整，尚未构建、实测或发布安装包。
+功能继承自上游。本分支的 Windows 安装包由 [Build app 工作流](https://github.com/keepper-max/Concat/actions/workflows/build-app.yml)构建并保存在运行记录的 Artifacts 中，尚未发布正式 Release。
 
 ## 从源码运行
 
 需要 Rust 1.93.1（`src/rust-toolchain.toml` 已固定版本）、FFmpeg 7+ 开发库、CMake 和 C++ 编译器。Windows 需设置 `FFMPEG_DIR`，指向包含头文件、导入库与运行库的 FFmpeg shared 开发包。
 
+本机已在 `H:\CodexStorage\tools` 配置便携工具链，先在项目根目录载入环境，再运行：
+
 ```powershell
+. ./scripts/enter-build-env.ps1
 cd src
 cargo run -p concat
 ```
 
-生成发布版：`cargo build --profile app -p concat`。
+生成发布版：`cargo build --profile app -p concat`。构建缓存统一写入 `H:\CodexStorage\shoumiren-build\target`。Windows 安装包可在 Actions 手动运行 Build app，勾选 `windows_only`，获取 `.exe` 和 `.msi`。
 
 内部 crate 名、`concat` 可执行文件名、工程格式和自动化协议继续保留，以减少兼容性改动。产品显示名称、图标和安装身份使用“守密人”。
 

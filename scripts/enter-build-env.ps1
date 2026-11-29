@@ -5,7 +5,7 @@ param(
     [string]$BuildRoot = 'H:\CodexStorage\shoumiren-build'
 )
 $ErrorActionPreference = 'Stop'
-$sysroot = Join-Path $ToolRoot 'windows-sysroot'
+$sysroot = Join-Path $ToolRoot 'windows-sdk'
 $vc = Get-ChildItem "$sysroot/VC/Tools/MSVC" -Directory | Sort-Object Name -Descending | Select-Object -First 1
 $sdk = Get-ChildItem "$sysroot/Windows Kits/10/Include" -Directory | Sort-Object Name -Descending | Select-Object -First 1
 $ffmpeg = Get-ChildItem "$ToolRoot/ffmpeg-shoumiren" -Directory | Select-Object -First 1
@@ -25,6 +25,7 @@ $env:CC = 'clang-cl'
 $env:CXX = 'clang-cl'
 $env:AR = 'llvm-lib'
 $env:RC = 'llvm-rc'
+$env:RC_PATH = Join-Path $llvm 'llvm-rc.exe'
 $env:CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER = Join-Path $llvm 'lld-link.exe'
 $env:CMAKE_GENERATOR = 'Ninja'
 $env:GGML_NATIVE = 'OFF'
@@ -35,7 +36,7 @@ $env:GGML_BMI2 = 'OFF'
 $includeDirs = @("$($vc.FullName)/include", "$($sdk.FullName)/ucrt", "$($sdk.FullName)/shared", "$($sdk.FullName)/um", "$($sdk.FullName)/winrt")
 $env:INCLUDE = $includeDirs -join ';'
 $env:LIB = @("$($vc.FullName)/lib/x64", "$sysroot/Windows Kits/10/Lib/$($sdk.Name)/um/x64", "$sysroot/Windows Kits/10/Lib/$($sdk.Name)/ucrt/x64") -join ';'
-$env:BINDGEN_EXTRA_CLANG_ARGS = ($includeDirs | ForEach-Object { '-imsvc "' + $_ + '"' }) -join ' '
+$env:BINDGEN_EXTRA_CLANG_ARGS = ($includeDirs | ForEach-Object { '-isystem "' + $_ + '"' }) -join ' '
 $env:TEMP = Join-Path $BuildRoot 'tmp'
 $env:TMP = $env:TEMP
 New-Item -ItemType Directory -Force -Path $BuildRoot, $env:TEMP | Out-Null
@@ -46,6 +47,7 @@ set(CMAKE_C_COMPILER "$compilerPath/clang-cl.exe")
 set(CMAKE_CXX_COMPILER "$compilerPath/clang-cl.exe")
 set(CMAKE_LINKER "$compilerPath/lld-link.exe")
 set(CMAKE_RC_COMPILER "$compilerPath/llvm-rc.exe")
+set(CMAKE_MT "$compilerPath/llvm-mt.exe")
 "@ | Set-Content -LiteralPath $toolchain -Encoding utf8
 $env:CMAKE_TOOLCHAIN_FILE = $toolchain
 Write-Host "Portable build environment: Rust 1.93.1, LLVM, CMake, Ninja, Windows SDK $($sdk.Name), FFmpeg and ONNX Runtime"
