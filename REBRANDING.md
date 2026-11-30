@@ -17,7 +17,7 @@ Rust crate、模块、Kotlin namespace、JNI 符号、MCP 工具名、环境变�
 
 上游的版权、许可证、作者署名、历史问题链接及模型镜像地址保留原样。它们用于记录来源或下载模型，并非“守密人”的品牌承诺。配置不继承或搬迁上游应用目录。
 
-自动更新仓库为 `keepper-max/Concat`，不再从上游仓库选择安装包。远程仓库名称 `Concat` 是既有 Fork 的地址，不影响本地产品显示名称。
+自动更新仓库为 `keepper-max/Concat`，不再从上游仓库选择安装包。远程仓库名称 `Concat` 是既有 Fork 的地址，不影响本地产品显示名称。发布清单的安装包名称与链接同样使用 `shoumirencut` 和本 Fork；模型下载仍使用上游镜像。调试中间产物不参与正式发布下载匹配。
 
 ## 图标再生成
 
@@ -29,7 +29,7 @@ Rust crate、模块、Kotlin namespace、JNI 符号、MCP 工具名、环境变�
 
 本机已配置 H 盘便携环境：Rust/Cargo 1.93.1、LLVM/Clang 21.1.0、Windows SDK 10.0.26100、CMake 4.4.5、Ninja、FFmpeg 8.1.3 开发库及 ONNX Runtime 1.28.0。通过 `. ./scripts/enter-build-env.ps1` 载入，只影响当前 PowerShell 会话，不改全局 PATH。
 
-已通过 Rust 与 C++ 编译链接探针、CMake 原生编译探针、`cargo check -p concat-media --locked` 及完整应用的 `cargo check -p concat --locked`（此前品牌版本）；最终英文名和用户 Logo 版本需重新检查。已通过核心引擎 96 项单元测试与 2 项文档测试、工程文档模型 289 项测试、特效 78 项测试、文字渲染 82 项测试、后台工作进程 14 项测试；修复多行提示后另复验工程文件 16 项测试。`cargo fmt --check` 通过。完整工作区 Clippy 和其他平台安装包尚未验证。
+已通过 Rust 与 C++ 编译链接探针、CMake 原生编译探针、`cargo check -p concat-media --locked` 及完整应用的 `cargo check -p concat --locked`（含最终英文名与用户 Logo 版本）。已通过核心引擎 96 项单元测试与 2 项文档测试、工程文档模型 289 项测试、特效 78 项测试、文字渲染 82 项测试、后台工作进程 14 项测试；修复多行提示后另复验工程文件 16 项测试。另通过日志 33 项、特效 78 项、MCP 11 项单元测试及 MCP 2 项集成测试；完整 MCP 编辑/预览/导出测试在本机的预览帧调用处超时，硬件与软件适配器均已复现。`cargo fmt --check` 通过。完整工作区 Clippy 和其他平台安装包尚未验证。
 
 本机未安装 Inno Setup/WiX。Windows 安装包使用 GitHub Actions 的现有工具构建；该流程在打包前检查程序启动、视频导出和旧 CPU 兼容性。安装包构建与冒烟验证结果见实际运行记录。
 

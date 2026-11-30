@@ -7,7 +7,7 @@
         --version 0.2.1 --tag v0.2.1 \\
         --bundles dir --out manifest.json     # what a release describes
 
-Concat fetches its cutout networks, its Kokoro voice bank and its whisper
+shoumirencut fetches its cutout networks, its Kokoro voice bank and its whisper
 models on demand rather than carrying them in the bundle. models/manifest.toml
 says what they are and where they come from; this script is what fills the
 mirror from upstream, and what turns the table into the manifest.json every
@@ -37,6 +37,7 @@ CRATES = ROOT / "src" / "crates"
 # The repository the mirror lives on, and the engine constant that must
 # agree with this file about which release holds it.
 REPO = "jub0t/Concat"
+PRODUCT_REPO = "keepper-max/Concat"
 HOST_MODELS = CRATES / "concat-host" / "src" / "models.rs"
 
 # Where each family's table lives in the engine, for --check.
@@ -51,21 +52,21 @@ TABLES = {
 # version to fill in. Installers and binaries, never an archive of a
 # folder - a person downloads the thing they run.
 BUNDLES = [
-    ("macos", "arm64", "dmg", "Concat-{v}-macos-arm64.dmg"),
-    ("macos", "x86_64", "dmg", "Concat-{v}-macos-x86_64.dmg"),
-    ("linux", "x86_64", "deb", "Concat-{v}-linux-x86_64.deb"),
-    ("linux", "x86_64", "rpm", "Concat-{v}-linux-x86_64.rpm"),
-    ("linux", "x86_64", "appimage", "Concat-{v}-x86_64.AppImage"),
-    ("linux", "x86_64", "pacman", "Concat-{v}-linux-x86_64.pkg.tar.zst"),
-    ("linux", "aarch64", "deb", "Concat-{v}-linux-aarch64.deb"),
-    ("linux", "aarch64", "rpm", "Concat-{v}-linux-aarch64.rpm"),
-    ("linux", "aarch64", "appimage", "Concat-{v}-aarch64.AppImage"),
-    ("linux", "aarch64", "pacman", "Concat-{v}-linux-aarch64.pkg.tar.zst"),
-    ("windows", "x86_64", "setup", "Concat-{v}-windows-x86_64-setup.exe"),
-    ("windows", "x86_64", "msi", "Concat-{v}-windows-x86_64.msi"),
-    ("windows", "aarch64", "setup", "Concat-{v}-windows-aarch64-setup.exe"),
-    ("windows", "aarch64", "msi", "Concat-{v}-windows-aarch64.msi"),
-    ("android", "arm64", "apk", "Concat-{v}-android-arm64.apk"),
+    ("macos", "arm64", "dmg", "shoumirencut-{v}-macos-arm64.dmg"),
+    ("macos", "x86_64", "dmg", "shoumirencut-{v}-macos-x86_64.dmg"),
+    ("linux", "x86_64", "deb", "shoumirencut-{v}-linux-x86_64.deb"),
+    ("linux", "x86_64", "rpm", "shoumirencut-{v}-linux-x86_64.rpm"),
+    ("linux", "x86_64", "appimage", "shoumirencut-{v}-x86_64.AppImage"),
+    ("linux", "x86_64", "pacman", "shoumirencut-{v}-linux-x86_64.pkg.tar.zst"),
+    ("linux", "aarch64", "deb", "shoumirencut-{v}-linux-aarch64.deb"),
+    ("linux", "aarch64", "rpm", "shoumirencut-{v}-linux-aarch64.rpm"),
+    ("linux", "aarch64", "appimage", "shoumirencut-{v}-aarch64.AppImage"),
+    ("linux", "aarch64", "pacman", "shoumirencut-{v}-linux-aarch64.pkg.tar.zst"),
+    ("windows", "x86_64", "setup", "shoumirencut-{v}-windows-x86_64-setup.exe"),
+    ("windows", "x86_64", "msi", "shoumirencut-{v}-windows-x86_64.msi"),
+    ("windows", "aarch64", "setup", "shoumirencut-{v}-windows-aarch64-setup.exe"),
+    ("windows", "aarch64", "msi", "shoumirencut-{v}-windows-aarch64.msi"),
+    ("android", "arm64", "apk", "shoumirencut-{v}-android-arm64.apk"),
 ]
 
 
@@ -333,7 +334,7 @@ def release_manifest(version: str, tag: str, bundles: pathlib.Path | None) -> di
         file = stem.format(v=version)
         entry = {
             "file": file,
-            "url": asset_url(tag, file),
+            "url": f"https://github.com/{PRODUCT_REPO}/releases/download/{tag}/{file}",
         }
         if bundles is not None:
             path = bundles / file
@@ -373,7 +374,7 @@ def release_manifest(version: str, tag: str, bundles: pathlib.Path | None) -> di
     return {
         # 2: a target holds one row per kind of file, not one file.
         "schema": 2,
-        "product": "Concat",
+        "product": "shoumirencut",
         "version": version,
         "tag": tag,
         "models_release": release,
