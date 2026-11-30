@@ -29,8 +29,16 @@ Rust crate、模块、Kotlin namespace、JNI 符号、MCP 工具名、环境变�
 
 本机已配置 H 盘便携环境：Rust/Cargo 1.93.1、LLVM/Clang 21.1.0、Windows SDK 10.0.26100、CMake 4.4.5、Ninja、FFmpeg 8.1.3 开发库及 ONNX Runtime 1.28.0。通过 `. ./scripts/enter-build-env.ps1` 载入，只影响当前 PowerShell 会话，不改全局 PATH。
 
-已通过 Rust 与 C++ 编译链接探针、CMake 原生编译探针、`cargo check -p concat-media --locked` 及完整应用的 `cargo check -p concat --locked`（含最终英文名与用户 Logo 版本）。已通过核心引擎 96 项单元测试与 2 项文档测试、工程文档模型 289 项测试、特效 78 项测试、文字渲染 82 项测试、后台工作进程 14 项测试；修复多行提示后另复验工程文件 16 项测试。另通过日志 33 项、特效 78 项、MCP 11 项单元测试及 MCP 2 项集成测试；完整 MCP 编辑/预览/导出测试在本机的预览帧调用处超时，硬件与软件适配器均已复现。`cargo fmt --check` 通过。完整工作区 Clippy 和其他平台安装包尚未验证。
+已通过 Rust 与 C++ 编译链接探针、CMake 原生编译探针、`cargo check -p concat-media --locked` 及完整应用的 `cargo check -p concat --locked`（含最终英文名与用户 Logo 版本）。已通过核心引擎 96 项单元测试与 2 项文档测试、工程文档模型 289 项测试、特效 78 项测试、文字渲染 82 项测试、后台工作进程 14 项测试；修复多行提示后另复验工程文件 16 项测试。另通过日志 33 项、特效 78 项、MCP 11 项、更新器 8 项单元测试及 MCP 2 项集成测试；完整 MCP 编辑/预览/导出测试在本机的预览帧调用处超时，硬件与软件适配器均已复现。`cargo fmt --check` 通过。完整工作区 Clippy 和其他平台安装包尚未验证。
 
 本机未安装 Inno Setup/WiX。Windows 安装包使用 GitHub Actions 的现有工具构建；该流程在打包前检查程序启动、视频导出和旧 CPU 兼容性。安装包构建与冒烟验证结果见实际运行记录。
 
 Windows 构建兼容性：便携 Clang 开启 C++ 异常支持；LLVM 资源编译器通过 UTF-8 包装器读取中文品牌文字。Intel SDE 无法表示当前代码页之外的路径字符，冒烟测试对同一程序使用 ASCII 临时副本；已用含代码页外字符的路径复现其启动错误，并验证 ASCII 路径可以运行。云端保留已通过普通启动/导出测试的 Windows 中间产物，并在失败时缓存构建结果。
+
+## 最终 Windows 安装包验收（2026-11-30）
+
+[构建记录 46334578210](https://github.com/keepper-max/Concat/actions/runs/46334578210) 使用应用源码 `e632d711596505264910f806c29e9eaf1ea910fe`，生成 `shoumirencut-0.2.13-windows-x86_64-setup.exe` 和 `shoumirencut-0.2.13-windows-x86_64.msi`。Windows 启动、视频导出、Ivy Bridge / Sandy Bridge 模拟运行与指令集扫描均已通过。
+
+下载后核验 GitHub 产物 SHA-256，并生成安装包各自的 `SHA256SUMS.txt`。程序与 EXE 安装器内嵌的 6 个尺寸图标均与提供的 Logo 图标数据一致；文件属性、MSI 产品名/发布者、安装目录和快捷方式目标正确。在本机仅保留 Windows 系统 PATH 时，程序退出码为 0，输出 `shoumirencut 0.2.13`。
+
+两个安装包均未签名，未在本机执行安装。其他平台安装包和本机 MCP 预览超时的验证限制仍按上文记录。
