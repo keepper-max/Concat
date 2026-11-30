@@ -36,7 +36,7 @@ expect_ok() {
   fi
 }
 
-[ $# -eq 1 ] || { echo "usage: $0 守密人.app" >&2; exit 2; }
+[ $# -eq 1 ] || { echo "usage: $0 shoumirencut.app" >&2; exit 2; }
 app=$1
 bin="$app/Contents/MacOS/shoumirencut"
 [ -x "$bin" ] || fail "$bin is not there"
