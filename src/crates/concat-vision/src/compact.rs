@@ -474,8 +474,8 @@ mod tests {
             .iter()
             .flat_map(|base| {
                 [
-                    "io.github.keeppermax.shoumiren",
-                    "io.github.keeppermax.shoumiren.dev",
+                    "io.github.keeppermax.shoumirencut",
+                    "io.github.keeppermax.shoumirencut.dev",
                 ]
                 .map(|id| {
                     base.join(id)

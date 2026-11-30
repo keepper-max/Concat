@@ -96,12 +96,12 @@ fn install(
     }
     match &opened.file {
         Some(path) => log::info!(
-            "log: {} · 守密人 at {}",
+            "log: {} · shoumirencut at {}",
             path.display(),
             level_name(concat_log::level())
         ),
         None => log::info!(
-            "log: no file this run · 守密人 at {}",
+            "log: no file this run · shoumirencut at {}",
             level_name(concat_log::level())
         ),
     }

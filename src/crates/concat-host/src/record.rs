@@ -321,7 +321,7 @@ fn run(
             cpal::SampleFormat::U16 => input::<u16>(&device, &config, events, shared),
             cpal::SampleFormat::I32 => input::<i32>(&device, &config, events, shared),
             other => Err(format!(
-                "the microphone records {other:?} samples, which 守密人 does not read"
+                "the microphone records {other:?} samples, which shoumirencut does not read"
             )),
         }?;
         stream
@@ -678,7 +678,7 @@ pub fn repair(path: &Path) -> Result<bool, String> {
         || &head[36..40] != b"data"
     {
         return Err(format!(
-            "{} is not a recording 守密人 wrote",
+            "{} is not a recording shoumirencut wrote",
             path.display()
         ));
     }

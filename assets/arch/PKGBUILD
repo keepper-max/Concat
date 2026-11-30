@@ -1,5 +1,5 @@
 # Maintainer: noxygalaxy <noxycraftyt@gmail.com>
-pkgname=shoumiren
+pkgname=shoumirencut
 pkgver=${CONCAT_VERSION:?CONCAT_VERSION must be set}
 pkgrel=1
 pkgdesc="Free and open source video editor"
@@ -13,17 +13,17 @@ source=()
 stage=${CONCAT_STAGE:?CONCAT_STAGE must point at the staged folder}
 
 package() {
-  install -Dm755 "$stage/concat" "$pkgdir/opt/shoumiren/concat"
-  install -d "$pkgdir/opt/shoumiren/lib"
-  cp -a "$stage"/lib/. "$pkgdir/opt/shoumiren/lib/"
+  install -Dm755 "$stage/shoumirencut" "$pkgdir/opt/shoumirencut/shoumirencut"
+  install -d "$pkgdir/opt/shoumirencut/lib"
+  cp -a "$stage"/lib/. "$pkgdir/opt/shoumirencut/lib/"
 
   install -d "$pkgdir/usr/bin"
-  printf '#!/bin/sh\nexec /opt/shoumiren/concat "$@"\n' > "$pkgdir/usr/bin/shoumiren"
-  chmod 755 "$pkgdir/usr/bin/shoumiren"
-  install -Dm644 "$stage/concat.desktop" "$pkgdir/usr/share/applications/shoumiren.desktop"
-  sed -i 's|^Exec=shoumiren|Exec=/opt/shoumiren/concat %U|' "$pkgdir/usr/share/applications/shoumiren.desktop"
-  install -Dm644 "$stage/concat.png" "$pkgdir/usr/share/icons/hicolor/256x256/apps/shoumiren.png"
+  printf '#!/bin/sh\nexec /opt/shoumirencut/shoumirencut "$@"\n' > "$pkgdir/usr/bin/shoumirencut"
+  chmod 755 "$pkgdir/usr/bin/shoumirencut"
+  install -Dm644 "$stage/shoumirencut.desktop" "$pkgdir/usr/share/applications/shoumirencut.desktop"
+  sed -i 's|^Exec=shoumirencut|Exec=/opt/shoumirencut/shoumirencut %U|' "$pkgdir/usr/share/applications/shoumirencut.desktop"
+  install -Dm644 "$stage/shoumirencut.png" "$pkgdir/usr/share/icons/hicolor/256x256/apps/shoumirencut.png"
 
-  install -Dm644 "$stage/LICENSE" "$pkgdir/usr/share/licenses/shoumiren/LICENSE"
-  install -Dm644 "$stage/THIRD_PARTY_NOTICES.md" "$pkgdir/usr/share/licenses/shoumiren/THIRD_PARTY_NOTICES.md"
+  install -Dm644 "$stage/LICENSE" "$pkgdir/usr/share/licenses/shoumirencut/LICENSE"
+  install -Dm644 "$stage/THIRD_PARTY_NOTICES.md" "$pkgdir/usr/share/licenses/shoumirencut/THIRD_PARTY_NOTICES.md"
 }

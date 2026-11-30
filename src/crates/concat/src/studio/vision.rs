@@ -86,7 +86,7 @@ impl Studio {
             if Cutouts::tripped(&request) {
                 if self.tripped_strokes.insert(dir) {
                     log::warn!(
-                        "cutout: skipped Remove background on a file: 守密人 closed while analysing it last time, and would again"
+                        "cutout: skipped Remove background on a file: shoumirencut closed while analysing it last time, and would again"
                     );
                     self.notify(&t("studio.removeBackgroundSkipped"), true);
                 }
@@ -184,7 +184,7 @@ impl Studio {
                     // would close the app on every open.
                     if self.tripped_strokes.insert(dir) {
                         log::warn!(
-                            "stabilize: skipped a file: 守密人 closed while measuring it last time, and would again"
+                            "stabilize: skipped a file: shoumirencut closed while measuring it last time, and would again"
                         );
                         self.notify(&t("studio.stabilizeSkipped"), true);
                     }

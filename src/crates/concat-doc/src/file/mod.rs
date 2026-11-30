@@ -214,22 +214,22 @@ pub enum Refused {
 impl fmt::Display for Refused {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Refused::NotText => f.write_str("this is not a 守密人 project: it is not text"),
+            Refused::NotText => f.write_str("this is not a shoumirencut project: it is not text"),
             Refused::NotJson(why) => write!(f, "this project's file is damaged: {why}"),
-            Refused::NotAProject => f.write_str("this is not a 守密人 project"),
+            Refused::NotAProject => f.write_str("this is not a shoumirencut project"),
             Refused::Earlier => f.write_str(
-                "this project was saved by an earlier 守密人, whose projects this one does not open",
+                "this project was saved by an earlier shoumirencut, whose projects this one does not open",
             ),
             Refused::Later(edition) => write!(
                 f,
-                "this project was saved by a later 守密人, in edition {edition} of its format; \
+                "this project was saved by a later shoumirencut, in edition {edition} of its format; \
                  this one reads edition {EDITION}"
             ),
             Refused::Needs(features) => {
                 let names: Vec<String> = features.iter().map(|f| format!("\"{f}\"")).collect();
                 write!(
                     f,
-                    "this project needs a later 守密人: it uses {}, which this one does not have",
+                    "this project needs a later shoumirencut: it uses {}, which this one does not have",
                     names.join(" and ")
                 )
             }

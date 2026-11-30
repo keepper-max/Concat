@@ -81,7 +81,7 @@ pub fn open(mode: Mode) -> Result<Box<dyn Backend>, String> {
         Mode::Auto => match Window::find() {
             Ok(window) => Ok(Box::new(window)),
             Err(why) => {
-                eprintln!("concat mcp: working headless: {why}");
+                eprintln!("shoumirencut mcp: working headless: {why}");
                 Ok(Box::new(Headless::start()?))
             }
         },
@@ -111,7 +111,7 @@ fn locate() -> Result<(SocketAddr, String), String> {
     match discovery::read(&path)? {
         Some(listing) => Ok((listing.address, listing.token)),
         None => Err(
-            "the 守密人 window is not serving the API: open 守密人, then Settings > Automation, and turn on Scripts and apps"
+            "the shoumirencut window is not serving the API: open shoumirencut, then Settings > Automation, and turn on Scripts and apps"
                 .to_owned(),
         ),
     }
@@ -146,7 +146,7 @@ impl Backend for Window {
             Err(error)
                 if error
                     .message
-                    .starts_with("the connection to the 守密人 server") =>
+                    .starts_with("the connection to the shoumirencut server") =>
             {
                 let again = Window::find().map_err(|why| {
                     ApiError::failed(format!(

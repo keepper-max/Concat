@@ -149,7 +149,7 @@ impl Memory {
             .iter()
             .map(|heap| {
                 format!(
-                    "{head} · {}, {} · size {} · budget {} · 守密人 uses {}",
+                    "{head} · {}, {} · size {} · budget {} · shoumirencut uses {}",
                     heap.name,
                     heap.kind.words(),
                     figure(heap.size),
@@ -555,12 +555,12 @@ mod tests {
             lines,
             vec![
                 "gpu: memory of NVIDIA GeForce MX150 (Vulkan) as the window's device opened · \
-                 heap 0, on the card · size 2.00 GB · budget 1.50 GB · 守密人 uses 90.0 MB",
+                 heap 0, on the card · size 2.00 GB · budget 1.50 GB · shoumirencut uses 90.0 MB",
                 "gpu: memory of NVIDIA GeForce MX150 (Vulkan) as the window's device opened · \
-                 heap 1, in system memory · size 8.00 GB · budget unknown · 守密人 uses 30.0 MB",
+                 heap 1, in system memory · size 8.00 GB · budget unknown · shoumirencut uses 30.0 MB",
                 "gpu: memory of NVIDIA GeForce MX150 (Vulkan) as the window's device opened · \
                  heap 2, the CPU's window onto the card (BAR) · size 246.0 MB · budget 114.6 MB · \
-                 守密人 uses 131.4 MB",
+                 shoumirencut uses 131.4 MB",
             ]
         );
         let none = Memory {

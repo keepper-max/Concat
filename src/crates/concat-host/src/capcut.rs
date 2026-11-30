@@ -274,7 +274,7 @@ fn import_draft(draft: &Draft) -> Result<Imported, String> {
                         ..Title::default()
                     })
                 } else {
-                    note("clips of things 守密人 does not import yet");
+                    note("clips of things shoumirencut does not import yet");
                     continue;
                 };
                 let mut item = Item::new(lane, Tick::new(start), len, content);

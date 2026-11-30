@@ -711,8 +711,8 @@ mod tests {
     #[test]
     fn a_span_is_enhanced_on_its_own() {
         let Some(data) = [
-            "io.github.keeppermax.shoumiren",
-            "io.github.keeppermax.shoumiren.dev",
+            "io.github.keeppermax.shoumirencut",
+            "io.github.keeppermax.shoumirencut.dev",
         ]
         .iter()
         .filter_map(|id| {
@@ -823,8 +823,8 @@ mod tests {
             return;
         }
         let data = [
-            "io.github.keeppermax.shoumiren",
-            "io.github.keeppermax.shoumiren.dev",
+            "io.github.keeppermax.shoumirencut",
+            "io.github.keeppermax.shoumirencut.dev",
         ]
         .iter()
         .filter_map(|id| {
@@ -861,8 +861,8 @@ mod tests {
     #[test]
     fn the_gpu_enhances_as_onnx_runtime_does() {
         let Some(file) = [
-            "io.github.keeppermax.shoumiren",
-            "io.github.keeppermax.shoumiren.dev",
+            "io.github.keeppermax.shoumirencut",
+            "io.github.keeppermax.shoumirencut.dev",
         ]
         .iter()
         .filter_map(|id| {

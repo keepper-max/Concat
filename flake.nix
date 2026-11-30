@@ -2,7 +2,7 @@
   # 守密人 on Nix, Linux only: the people asking for a flake run Linux, and
   # the macOS and Windows builds ship from release.yml.
   #
-  #   nix build            the editor window, ./result/bin/concat
+  #   nix build            the editor window, ./result/bin/shoumirencut
   #   nix run              build and launch it
   #   nix develop          a shell with everything `cargo run -p concat` needs
   #
@@ -117,7 +117,7 @@
       packages = eachSystem (pkgs: rec {
         default = concat;
         concat = pkgs.rustPlatform.buildRustPackage {
-          pname = "shoumiren";
+          pname = "shoumirencut";
           version = "0.2.13";
           src = self;
 
@@ -159,12 +159,12 @@
 
           desktopItems = [
             (pkgs.makeDesktopItem {
-              name = "shoumiren";
-              exec = "concat";
-              icon = "shoumiren";
+              name = "shoumirencut";
+              exec = "shoumirencut";
+              icon = "shoumirencut";
               desktopName = "守密人";
               comment = "Free and open source video editor";
-              startupWMClass = "concat";
+              startupWMClass = "shoumirencut";
               categories = [
                 "AudioVideo"
                 "AudioVideoEditing"
@@ -174,7 +174,7 @@
 
           postInstall = ''
             install -Dm644 assets/concat_logo_512.png \
-              $out/share/icons/hicolor/512x512/apps/shoumiren.png
+              $out/share/icons/hicolor/512x512/apps/shoumirencut.png
           '';
 
           meta = {
@@ -182,7 +182,7 @@
             homepage = "https://github.com/keepper-max/Concat";
             license = pkgs.lib.licenses.agpl3Plus;
             platforms = systems;
-            mainProgram = "concat";
+            mainProgram = "shoumirencut";
           };
         };
       });

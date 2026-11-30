@@ -241,14 +241,14 @@ pub(crate) fn keep_c_numbers() -> bool {
             log::warn!(
                 target: "ffmpeg",
                 "this process's number format had been switched to {found:?} for decimals by \
-                 something loaded into 守密人, and could not be set back: FFmpeg will refuse \
+                 something loaded into shoumirencut, and could not be set back: FFmpeg will refuse \
                  every fractional value"
             );
         } else {
             log::warn!(
                 target: "ffmpeg",
                 "this process's number format had been switched to {found:?} for decimals by \
-                 something loaded into 守密人; set back, since FFmpeg would refuse every \
+                 something loaded into shoumirencut; set back, since FFmpeg would refuse every \
                  fractional value"
             );
         }

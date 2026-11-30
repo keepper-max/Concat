@@ -4,17 +4,17 @@
 # was not in the folder, an old DirectML.dll found in System32 instead of
 # a new one (#303), an instruction an Ivy Bridge does not have (#313).
 #
-#   scripts/ci/smoke-windows.ps1 -Bundle stage\守密人-<version>-windows-<arch> [-Sde path\to\sde.exe]
+#   scripts/ci/smoke-windows.ps1 -Bundle stage\shoumirencut-<version>-windows-<arch> [-Sde path\to\sde.exe]
 #
 # 1. Every DLL any program or library in the folder imports is either in
 #    the folder or one Windows itself provides. A DLL that only happens to
 #    be on this machine - the Visual C++ runtime, DirectML, ONNX Runtime,
 #    which Windows 11 carries a copy of its own - counts as missing.
-# 2. `concat.exe --version` exits 0 with PATH cut down to Windows' own
+# 2. `shoumirencut.exe --version` exits 0 with PATH cut down to Windows' own
 #    folders, so every DLL comes from the folder or from System32 - as on
 #    a machine with nothing else installed. It touches no GPU: it proves
 #    the program and every DLL it loads at start load and initialise.
-# 3. `concat.exe --smoke` exits 0 the same way: the start-up runs through
+# 3. `shoumirencut.exe --smoke` exits 0 the same way: the start-up runs through
 #    the first frame of the window, then the program leaves. Then
 #    `--smoke-export` makes a project of a fixture clip and exports it.
 # 4. With -Sde, `--version` again under Intel's emulator posing as an Ivy
@@ -22,7 +22,7 @@
 #    instruction that chip does not have; then `--whisper-cpu`, loading
 #    whisper's CPU kernels, posing as a Sandy Bridge. x86_64 only.
 #
-# concat.exe is a GUI program: it has no console, so it is judged by its
+# shoumirencut.exe is a GUI program: it has no console, so it is judged by its
 # exit code and not by what it prints. Windows' error dialogs are turned
 # off for the programs this starts, so a missing DLL is an exit code here
 # rather than a dialog waiting for a click on a runner nobody is watching.
@@ -39,7 +39,7 @@ if ($Sde -and $bundle -match '[^\x00-\x7F]') {
   # Test the same payload from an ASCII-only scratch folder; keep the
   # product's display name and installer/staging paths unchanged.
   $scratch = if ($env:RUNNER_TEMP) { $env:RUNNER_TEMP } else { [IO.Path]::GetTempPath() }
-  $asciiBundle = Join-Path $scratch ("shoumiren-sde-" + [guid]::NewGuid().ToString('N'))
+  $asciiBundle = Join-Path $scratch ("shoumirencut-sde-" + [guid]::NewGuid().ToString('N'))
   if ($asciiBundle -match '[^\x00-\x7F]') { throw 'SDE needs an ASCII-only temporary directory' }
   New-Item -ItemType Directory -Path $asciiBundle | Out-Null
   Get-ChildItem -LiteralPath $bundle -Force | ForEach-Object {
@@ -48,7 +48,7 @@ if ($Sde -and $bundle -match '[^\x00-\x7F]') {
   Write-Host "SDE payload copied to $asciiBundle"
   $bundle = $asciiBundle
 }
-$exe = Join-Path $bundle "concat.exe"
+$exe = Join-Path $bundle "shoumirencut.exe"
 if (-not (Test-Path $exe)) { throw "$exe is not there" }
 
 function Say($text) { Write-Host ""; Write-Host "== $text" }
@@ -104,8 +104,8 @@ function Show-Crash($file, $since) {
 # it can be far above (#824 - the first device loss came before the
 # export's first line).
 function Find-Log($since) {
-  $folder = Join-Path $env:LOCALAPPDATA "io.github.keeppermax.shoumiren\logs"
-  Get-ChildItem $folder -Filter "concat-*.log" -ErrorAction SilentlyContinue |
+  $folder = Join-Path $env:LOCALAPPDATA "io.github.keeppermax.shoumirencut\logs"
+  Get-ChildItem $folder -Filter "shoumirencut-*.log" -ErrorAction SilentlyContinue |
     Where-Object { $_.LastWriteTime -ge $since.AddSeconds(-2) } |
     Sort-Object LastWriteTime -Descending | Select-Object -First 1
 }
@@ -202,23 +202,23 @@ Write-Host "  every import resolves to the folder or to Windows"
 $bare = @($system, $env:SystemRoot, (Join-Path $system "Wbem"), (Join-Path $system "WindowsPowerShell\v1.0")) -join ";"
 
 # ── 2. --version ───────────────────────────────────────────────────────
-Say "concat.exe --version, with only Windows on the path"
-Expect-Ok "concat.exe --version" $exe @("--version") $bare 60
+Say "shoumirencut.exe --version, with only Windows on the path"
+Expect-Ok "shoumirencut.exe --version" $exe @("--version") $bare 60
 
 # ── 3. --smoke ─────────────────────────────────────────────────────────
-Say "concat.exe --smoke, with only Windows on the path"
-Expect-Ok "concat.exe --smoke" $exe @("--smoke") $bare 180
+Say "shoumirencut.exe --smoke, with only Windows on the path"
+Expect-Ok "shoumirencut.exe --smoke" $exe @("--smoke") $bare 180
 
 # ── 3b. --smoke-export ─────────────────────────────────────────────────
 # A project of a two-second clip from the media fixtures, exported through
 # the Export sheet's own messages; exit 0 once the file is written. A
 # launch alone never reaches an export (#747).
-Say "concat.exe --smoke-export, with only Windows on the path"
+Say "shoumirencut.exe --smoke-export, with only Windows on the path"
 $clip = (Resolve-Path (Join-Path $PSScriptRoot "..\..\src\crates\concat-media\fixtures\picture-starts-late.mov")).Path
 $exportStarted = Get-Date
 $exportFailed = $null
 try {
-  Expect-Ok "concat.exe --smoke-export" $exe @("--smoke-export", $clip) $bare 300
+  Expect-Ok "shoumirencut.exe --smoke-export" $exe @("--smoke-export", $clip) $bare 300
 } catch { $exportFailed = $_ }
 
 # An export that lost its GPU device and finished on the CPU exits 0 - the
@@ -228,7 +228,7 @@ if (-not $exportFailed) {
   $log = Find-Log $exportStarted
   if ($log -and (Select-String -Path $log.FullName -SimpleMatch "going on drawing on the CPU" -Quiet)) {
     Show-Log $exportStarted
-    $exportFailed = "concat.exe --smoke-export: the GPU device was lost and the export finished on the CPU"
+    $exportFailed = "shoumirencut.exe --smoke-export: the GPU device was lost and the export finished on the CPU"
   }
 }
 
@@ -293,19 +293,19 @@ if ($exportFailed) { Fail "$exportFailed" }
 
 # ── 4. On an emulated Ivy Bridge ───────────────────────────────────────
 if ($Sde) {
-  Say "concat.exe --version on an emulated Ivy Bridge"
+  Say "shoumirencut.exe --version on an emulated Ivy Bridge"
   $sdeExe = (Resolve-Path $Sde).Path
   # The emulator's own folder too: it loads its pieces from beside itself.
   $path = (Split-Path $sdeExe) + ";" + $bare
-  Expect-Ok "concat.exe --version under SDE -ivb" $sdeExe @("-ivb", "--", $exe, "--version") $path 600
+  Expect-Ok "shoumirencut.exe --version under SDE -ivb" $sdeExe @("-ivb", "--", $exe, "--version") $path 600
 
   # whisper's CPU kernels, one DLL per CPU generation: ggml loads every
   # one to score it against the CPU before it keeps the best, so the
   # Haswell and Ice Lake DLLs are loaded here too, on a Sandy Bridge - AVX
   # without even F16C, like #318's i7-2600 - which must come out with the
   # sandybridge DLL and no illegal instruction.
-  Say "concat.exe --whisper-cpu on an emulated Sandy Bridge"
-  Expect-Ok "concat.exe --whisper-cpu under SDE -snb" $sdeExe @("-snb", "--", $exe, "--whisper-cpu") $path 600
+  Say "shoumirencut.exe --whisper-cpu on an emulated Sandy Bridge"
+  Expect-Ok "shoumirencut.exe --whisper-cpu under SDE -snb" $sdeExe @("-snb", "--", $exe, "--whisper-cpu") $path 600
 }
 
 Say "ok"

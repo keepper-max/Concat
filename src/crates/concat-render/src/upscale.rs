@@ -701,8 +701,8 @@ mod tests {
         };
         let support = std::path::Path::new(&home).join("Library/Application Support");
         let Some(bytes) = [
-            "io.github.keeppermax.shoumiren",
-            "io.github.keeppermax.shoumiren.dev",
+            "io.github.keeppermax.shoumirencut",
+            "io.github.keeppermax.shoumirencut.dev",
         ]
         .iter()
         .map(|id| {

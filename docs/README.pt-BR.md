@@ -1,6 +1,6 @@
 # 守密人
 
-![守密人](../assets/brand/shoumiren.png)
+![守密人](../assets/brand/shoumirencut.png)
 
 > This is the 守密人 fork maintained by keepper-max. No installers have been published by this fork yet. Upstream authorship and licensing notices are preserved in the repository.
 
@@ -39,7 +39,7 @@ Tudo roda localmente em um motor nativo em Rust com um compositor na GPU. Instal
 
 [Build from source](../src/README.md) · [MCP](MCP.md) · [Project and issues](https://github.com/keepper-max/Concat) · [Brand changes](../REBRANDING.md)
 
-The internal executable and crate names remain `concat` for compatibility. Product display names and installation identities use 守密人. Model downloads retain their upstream sources.
+The internal executable and crate names remain `shoumirencut`; Rust crate and protocol IDs retain their original names for compatibility. Product display names and installation identities use 守密人. Model downloads retain their upstream sources.
 
 ## Licence and origin
 

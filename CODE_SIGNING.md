@@ -7,7 +7,7 @@ signing certificate, every Windows release is signed under this policy.
 
 ## What will be signed
 
-Everything in the Windows download: the program (`concat.exe`), its installers
+Everything in the Windows download: the program (`shoumirencut.exe`), its installers
 (the setup `.exe` and the `.msi`), and the libraries shipped beside it. Smart
 App Control checks every library a program loads, so a signed program with
 unsigned libraries is still refused.

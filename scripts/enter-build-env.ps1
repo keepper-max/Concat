@@ -40,6 +40,18 @@ $env:BINDGEN_EXTRA_CLANG_ARGS = ($includeDirs | ForEach-Object { '-isystem "' + 
 $env:TEMP = Join-Path $BuildRoot 'tmp'
 $env:TMP = $env:TEMP
 New-Item -ItemType Directory -Force -Path $BuildRoot, $env:TEMP | Out-Null
+# Cargo's unit-test executables live in debug/deps. App-local runtime DLLs
+# must be there too: Windows searches System32 before PATH, and Windows 11
+# can carry its own onnxruntime.dll placeholder. Never replace system files.
+$testRuntime = Join-Path $env:CARGO_TARGET_DIR 'debug/deps'
+New-Item -ItemType Directory -Force -Path $testRuntime | Out-Null
+Get-ChildItem -LiteralPath $env:ORT_LIB_LOCATION -Filter '*.dll' -File | ForEach-Object {
+    $destination = Join-Path $testRuntime $_.Name
+    if (-not (Test-Path -LiteralPath $destination) -or
+        (Get-FileHash -LiteralPath $_.FullName).Hash -ne (Get-FileHash -LiteralPath $destination).Hash) {
+        Copy-Item -LiteralPath $_.FullName -Destination $destination -Force
+    }
+}
 $rcWrapper = Join-Path $BuildRoot 'rc-utf8.cmd'
 # llvm-rc needs /C 65001 even when the generated file has code_page(65001).
 # winresource adds this flag on Unix only, so supply it through a local wrapper.

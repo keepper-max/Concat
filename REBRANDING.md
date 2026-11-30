@@ -1,4 +1,6 @@
-# 守密人品牌调整
+# 守密人 / shoumirencut 品牌调整
+
+最终品牌规格：中文界面显示“守密人”，英文品牌与可执行程序使用 `shoumirencut`；Logo 为用户提供的黑底白色幽灵图。原图逐字节保存在 `assets/brand/shoumirencut-source.png`，只进行尺寸与格式转换，不重新绘制或改变配色。
 
 ## 已调整
 
@@ -7,11 +9,11 @@
 - Android 显示名称、启动图标、applicationId、导出目录，以及关联日志路径和冒烟测试配置。
 - Linux 包名、安装路径、桌面入口与图标标识；Nix 显示名称和包描述。
 - MCP 产品展示名称、项目主页、反馈入口与更新仓库。
-- 新的“守密人”矢量文字标识及 PNG、ICO、Android 图标；旧品牌截图、赞助图片与旧 Logo 编辑源文件已从工作区移除。
+- 用户提供的黑色 Logo 及其 PNG、ICO、Android 图标；旧品牌截图、赞助图片与旧 Logo 编辑源文件已从工作区移除。
 
 ## 保留的技术标识与来源
 
-Rust crate、模块、Kotlin namespace、JNI 符号、`concat` 可执行文件名、MCP 工具名、环境变量和工程格式保持兼容。旧资源文件名作为构建路径保留，内容已换成新标识。
+Rust crate、模块、Kotlin namespace、JNI 符号、MCP 工具名、环境变量和工程格式保持兼容。桌面程序名为 `shoumirencut`，配套 CLI/MCP 程序名为 `shoumirencut-cli` / `shoumirencut-mcp`。旧资源文件名作为内部构建路径保留，内容已换成用户提供的 Logo。
 
 上游的版权、许可证、作者署名、历史问题链接及模型镜像地址保留原样。它们用于记录来源或下载模型，并非“守密人”的品牌承诺。配置不继承或搬迁上游应用目录。
 
@@ -19,7 +21,7 @@ Rust crate、模块、Kotlin namespace、JNI 符号、`concat` 可执行文件�
 
 ## 图标再生成
 
-在 Windows 中运行 `./scripts/generate-brand.ps1`。脚本用黑体的轮廓生成 SVG，并将同一份新图形输出为各平台图标，需要 PowerShell、System.Drawing、Python 和 Pillow。输出不依赖旧 Logo；脚本不会修改 Git 历史。
+在 Windows 中运行 `./scripts/generate-brand.ps1`。脚本从保存的用户 Logo 原图生成各平台 PNG/ICO，并生成嵌入原图的 SVG 包装文件，需要 PowerShell、Python 和 Pillow。保持原图的黑底白色配色，不创建新的图形。脚本不会修改 Git 历史。
 
 ## 验证与限制
 
@@ -27,7 +29,7 @@ Rust crate、模块、Kotlin namespace、JNI 符号、`concat` 可执行文件�
 
 本机已配置 H 盘便携环境：Rust/Cargo 1.93.1、LLVM/Clang 21.1.0、Windows SDK 10.0.26100、CMake 4.4.5、Ninja、FFmpeg 8.1.3 开发库及 ONNX Runtime 1.28.0。通过 `. ./scripts/enter-build-env.ps1` 载入，只影响当前 PowerShell 会话，不改全局 PATH。
 
-已通过 Rust 与 C++ 编译链接探针、CMake 原生编译探针、`cargo check -p concat-media --locked` 及完整应用的 `cargo check -p concat --locked`。已通过核心引擎 96 项单元测试与 2 项文档测试、工程文档模型 289 项测试、特效 78 项测试、文字渲染 82 项测试、后台工作进程 14 项测试；修复多行提示后另复验工程文件 16 项测试。`cargo fmt --check` 通过。完整工作区 Clippy 和其他平台安装包尚未验证。
+已通过 Rust 与 C++ 编译链接探针、CMake 原生编译探针、`cargo check -p concat-media --locked` 及完整应用的 `cargo check -p concat --locked`（此前品牌版本）；最终英文名和用户 Logo 版本需重新检查。已通过核心引擎 96 项单元测试与 2 项文档测试、工程文档模型 289 项测试、特效 78 项测试、文字渲染 82 项测试、后台工作进程 14 项测试；修复多行提示后另复验工程文件 16 项测试。`cargo fmt --check` 通过。完整工作区 Clippy 和其他平台安装包尚未验证。
 
 本机未安装 Inno Setup/WiX。Windows 安装包使用 GitHub Actions 的现有工具构建；该流程在打包前检查程序启动、视频导出和旧 CPU 兼容性。安装包构建与冒烟验证结果见实际运行记录。
 

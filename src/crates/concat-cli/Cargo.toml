@@ -8,7 +8,7 @@ description = "Command line driver for the 守密人 engine."
 
 # `concat` is the editor window's binary; the driver gets the suffix.
 [[bin]]
-name = "concat-cli"
+name = "shoumirencut-cli"
 path = "src/main.rs"
 
 [dependencies]

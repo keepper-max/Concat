@@ -7,8 +7,8 @@
 # The signature holds over the whole bundle (an ad-hoc one, which is what
 # a fork's build gets, passes and is reported); no binary in it loads a
 # library from Homebrew or anywhere else outside the bundle; `concat
-# --version` exits 0; `concat --smoke-export` exports a project of a clip;
-# and `concat --smoke` - start-up through the first
+# --version` exits 0; `shoumirencut --smoke-export` exports a project of a clip;
+# and `shoumirencut --smoke` - start-up through the first
 # frame of the window, then out - exits 0. Runs in CI after signing
 # (build-app.yml), and locally against a bundle built the same way.
 set -euo pipefail
@@ -38,7 +38,7 @@ expect_ok() {
 
 [ $# -eq 1 ] || { echo "usage: $0 守密人.app" >&2; exit 2; }
 app=$1
-bin="$app/Contents/MacOS/concat"
+bin="$app/Contents/MacOS/shoumirencut"
 [ -x "$bin" ] || fail "$bin is not there"
 
 say "the signature"
@@ -64,16 +64,16 @@ if [ -n "$leaks" ]; then
 fi
 echo "every load path is the system's or the bundle's"
 
-say "concat --version"
-HOME=$(mktemp -d) expect_ok "concat --version" 60 "$bin" --version
+say "shoumirencut --version"
+HOME=$(mktemp -d) expect_ok "shoumirencut --version" 60 "$bin" --version
 
-say "concat --smoke"
-HOME=$(mktemp -d) expect_ok "concat --smoke" 180 "$bin" --smoke
+say "shoumirencut --smoke"
+HOME=$(mktemp -d) expect_ok "shoumirencut --smoke" 180 "$bin" --smoke
 
 # A project of a two-second clip from the media fixtures, exported through
 # the Export sheet's own messages: a launch alone never reaches an export.
-say "concat --smoke-export"
+say "shoumirencut --smoke-export"
 clip=$(cd "$(dirname "${BASH_SOURCE[0]}")/../../src/crates/concat-media/fixtures" && pwd)/picture-starts-late.mov
-HOME=$(mktemp -d) expect_ok "concat --smoke-export" 300 "$bin" --smoke-export "$clip"
+HOME=$(mktemp -d) expect_ok "shoumirencut --smoke-export" 300 "$bin" --smoke-export "$clip"
 
 say "ok"

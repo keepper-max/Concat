@@ -7,14 +7,14 @@ license.workspace = true
 publish = false
 description = "守密人, the editor window: the Slint front end that drives the engine."
 
-# The product's name is the binary's name, unsuffixed: `concat` is what a
+# The product's name is the binary's name, unsuffixed: `shoumirencut` is what a
 # user launches, and the concat-* crates are what it is made of. The window
 # itself is the library, and the entry point is a few lines over it.
 [lib]
 path = "src/lib.rs"
 
 [[bin]]
-name = "concat"
+name = "shoumirencut"
 path = "src/main.rs"
 
 # Slint is taken under its GPL-3.0-only option to sit beside the AGPL engine.

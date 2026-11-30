@@ -33,7 +33,7 @@ android {
 
     defaultConfig {
         // The shipping app's id: this replaces the Slint app on the phone.
-        applicationId = "io.github.keeppermax.shoumiren"
+        applicationId = "io.github.keeppermax.shoumirencut"
         minSdk = 26
         targetSdk = 35
         versionCode = concatVersionCode

@@ -22,11 +22,11 @@ use std::path::{Path, PathBuf};
 
 /// The app identifier, which is also the folder name everywhere. Every
 /// fork uses its own identifier, keeping settings and caches separate from upstream.
-pub const IDENTIFIER: &str = "io.github.keeppermax.shoumiren";
+pub const IDENTIFIER: &str = "io.github.keeppermax.shoumirencut";
 
 /// Reserved for development builds of this fork. Never adopt upstream
 /// Concat directories: installing the fork must not move another app's data.
-const FORMER_IDENTIFIER: &str = "io.github.keeppermax.shoumiren.dev";
+const FORMER_IDENTIFIER: &str = "io.github.keeppermax.shoumirencut.dev";
 
 /// The app's own directories on this machine.
 #[derive(Clone, Debug)]

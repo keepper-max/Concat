@@ -189,8 +189,8 @@ fn default_location() -> String {
 /// and on Linux it is called what the desktop's language calls it.
 fn location_on(desktop: Option<PathBuf>, home: impl Fn(&str) -> String) -> String {
     desktop
-        .map(|desktop| desktop.join("守密人").to_string_lossy().into_owned())
-        .unwrap_or_else(|| home("Desktop/守密人"))
+        .map(|desktop| desktop.join("shoumirencut").to_string_lossy().into_owned())
+        .unwrap_or_else(|| home("Desktop/shoumirencut"))
 }
 
 /// What an unnamed project is called, in the interface's language: the name
@@ -601,9 +601,9 @@ mod tests {
         let home = |name: &str| format!("/home/{name}");
         assert_eq!(
             PathBuf::from(location_on(Some(PathBuf::from("/desk")), home)),
-            Path::new("/desk").join("守密人")
+            Path::new("/desk").join("shoumirencut")
         );
-        assert_eq!(location_on(None, home), "/home/Desktop/守密人");
+        assert_eq!(location_on(None, home), "/home/Desktop/shoumirencut");
     }
 
     /// The next untitled name skips every folder already there, and starts

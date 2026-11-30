@@ -108,7 +108,7 @@ fn main() {
     // and without one they show Windows' generic program icon. Needs the
     // Windows SDK's rc.exe, which an MSVC toolchain has.
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
-        let icon = "../../../assets/icons/concat.ico";
+        let icon = "../../../assets/icons/shoumirencut.ico";
         println!("cargo:rerun-if-changed={icon}");
         // The file's name and description as Windows shows them in its
         // properties, and as code signing checks them: "Concat" in every
@@ -117,6 +117,8 @@ fn main() {
             .set_icon(icon)
             .set("ProductName", "守密人")
             .set("FileDescription", "守密人")
+            .set("OriginalFilename", "shoumirencut.exe")
+            .set("InternalName", "shoumirencut")
             .set(
                 "LegalCopyright",
                 "Copyright 2026 Jareer Abdullah, AGPL-3.0-or-later",

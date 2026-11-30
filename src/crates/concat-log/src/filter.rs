@@ -129,7 +129,7 @@ impl Filter {
 
 /// Whether a target is one of Concat's own crates.
 fn own(target: &str) -> bool {
-    target.starts_with("concat")
+    target.starts_with("concat") || within(target, "shoumirencut")
 }
 
 /// Whether `target` is `module` or a module inside it: `wgpu` covers
@@ -183,6 +183,8 @@ mod tests {
         assert!(skipped.is_empty());
         assert!(!filter.named());
         assert!(filter.allows("concat_media::decode", Level::Info));
+        assert!(filter.allows("shoumirencut::studio", Level::Info));
+        assert!(!filter.allows("shoumirencut::studio", Level::Debug));
         assert!(!filter.allows("concat_media::decode", Level::Debug));
         assert!(filter.allows("wgpu_core::device", Level::Warn));
         assert!(!filter.allows("wgpu_core::device", Level::Info));
@@ -194,6 +196,7 @@ mod tests {
         let (filter, _) = Filter::parse("debug");
         assert!(filter.named());
         assert!(filter.allows("concat::studio", Level::Debug));
+        assert!(filter.allows("shoumirencut::studio", Level::Debug));
         assert!(!filter.allows("naga::front", Level::Debug));
         assert_eq!(filter.ceiling(), LevelFilter::Debug);
     }

@@ -80,7 +80,7 @@ pub fn system_facts() -> Vec<(String, String)> {
     let mut facts = vec![
         (
             t("sysinfo.application"),
-            format!("守密人 {}", env!("CARGO_PKG_VERSION")),
+            format!("shoumirencut {}", env!("CARGO_PKG_VERSION")),
         ),
         (
             t("sysinfo.build"),

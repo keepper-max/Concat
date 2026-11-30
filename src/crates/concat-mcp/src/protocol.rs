@@ -56,13 +56,13 @@ mod code {
 }
 
 /// What the agent is told about this server, once, when it connects.
-const INSTRUCTIONS: &str = "守密人 is a video editor; these tools edit its projects. A project is a folder: open one (project_open) or make one (project_create), then pass its folder as `path` to every other tool. Read timeline_read for the ids of lanes (tracks), clips and media. Times and durations are seconds on the timeline; positions within a clip (keyframes) are fractions from 0 to 1; sizes and offsets of titles and pictures are fractions of the frame. Every edit is one undoable step (edit_undo); edit_apply with a batch command makes several into one. Edits live in memory until project_save. To render, export_start then export_wait. preview_frame shows the frame at a time. A refused edit says why in the window's words and changes nothing.";
+const INSTRUCTIONS: &str = "shoumirencut is a video editor; these tools edit its projects. A project is a folder: open one (project_open) or make one (project_create), then pass its folder as `path` to every other tool. Read timeline_read for the ids of lanes (tracks), clips and media. Times and durations are seconds on the timeline; positions within a clip (keyframes) are fractions from 0 to 1; sizes and offsets of titles and pictures are fractions of the frame. Every edit is one undoable step (edit_undo); edit_apply with a batch command makes several into one. Edits live in memory until project_save. To render, export_start then export_wait. preview_frame shows the frame at a time. A refused edit says why in the window's words and changes nothing.";
 
 /// The server's name and version, as `serverInfo`.
 fn server_info() -> Value {
     json!({
-        "name": "concat",
-        "title": "守密人",
+        "name": "shoumirencut",
+        "title": "shoumirencut",
         "version": env!("CARGO_PKG_VERSION"),
     })
 }
@@ -123,11 +123,11 @@ pub fn serve(
         let output = output.clone();
         let cancels = Arc::clone(&cancels);
         std::thread::Builder::new()
-            .name("concat mcp read".to_owned())
+            .name("shoumirencut mcp read".to_owned())
             .spawn(move || read(input, &output, &cancels, &requests))
     };
     if reader.is_err() {
-        eprintln!("concat mcp: could not start the reader");
+        eprintln!("shoumirencut mcp: could not start the reader");
         return;
     }
     let toolbox = Toolbox::new();

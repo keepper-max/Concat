@@ -168,8 +168,8 @@ pub fn catalogue() -> Vec<Tool> {
     vec![
         Tool {
             name: "concat_version",
-            title: "守密人 version",
-            description: "What this 守密人 speaks: the API version, the build, its capabilities, and how this MCP server reaches it (`mcp.mode`: \"window\" when it goes through the open 守密人 window's server, \"headless\" when it runs the editor engine itself). Call it first if unsure what is available.",
+            title: "shoumirencut version",
+            description: "What this shoumirencut speaks: the API version, the build, its capabilities, and how this MCP server reaches it (`mcp.mode`: \"window\" when it goes through the open shoumirencut window's server, \"headless\" when it runs the editor engine itself). Call it first if unsure what is available.",
             read_only: true,
             destructive: false,
             idempotent: true,
@@ -193,7 +193,7 @@ pub fn catalogue() -> Vec<Tool> {
         method(
             "project_open",
             "Open a project",
-            "Opens a project folder so it can be read and edited. Opening one already open returns it as it stands, unsaved edits included. Refused when the 守密人 window has that project open. Returns the project summary.",
+            "Opens a project folder so it can be read and edited. Opening one already open returns it as it stands, unsaved edits included. Refused when the shoumirencut window has that project open. Returns the project summary.",
             "project.open",
             Summary,
         )

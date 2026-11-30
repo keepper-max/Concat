@@ -27,7 +27,7 @@ impl Cli {
     /// The binary in `api` mode, with `abort` as the export worker's test
     /// hook when given.
     fn start(abort: Option<&str>) -> Cli {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_concat-cli"));
+        let mut command = Command::new(env!("CARGO_BIN_EXE_shoumirencut-cli"));
         command
             .arg("api")
             .stdin(Stdio::piped())
