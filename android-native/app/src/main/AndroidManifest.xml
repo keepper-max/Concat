@@ -24,7 +24,7 @@
 
     <application
         android:name=".ConcatApplication"
-        android:label="守密人"
+        android:label="守密人剪辑器"
         android:icon="@mipmap/ic_launcher"
         android:theme="@android:style/Theme.Material.NoActionBar">
         <activity

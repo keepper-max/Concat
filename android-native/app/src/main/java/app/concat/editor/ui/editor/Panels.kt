@@ -3,6 +3,7 @@
 
 package app.concat.editor.ui.editor
 
+import app.concat.editor.ui.builtinText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -79,9 +80,9 @@ private val SPEEDS = listOf(0.25, 0.5, 1.0, 1.5, 2.0, 3.0, 5.0)
 fun SpeedPanel(clip: Clip, onApply: (Double) -> Unit, onClose: () -> Unit) {
     // The rail is log2 of the speed, so 1x sits in the middle.
     var rail by remember(clip.id) { mutableFloatStateOf(log2(clip.speed).toFloat()) }
-    ToolPanel("Speed", onClose = onClose, onConfirm = onClose) {
+    ToolPanel("速度", onClose = onClose, onConfirm = onClose) {
         ValueSlider(
-            "Speed",
+            "速度",
             rail,
             log2(0.1).toFloat()..log2(10.0).toFloat(),
             { "%.2fx".format(2.0.pow(it.toDouble())) },
@@ -100,7 +101,7 @@ fun SpeedPanel(clip: Clip, onApply: (Double) -> Unit, onClose: () -> Unit) {
                 )
             }
         }
-        PanelLabel("Duration ${"%.1f".format(clip.duration)}s at ${"%.2f".format(clip.speed)}x")
+        PanelLabel("时长 ${"%.1f".format(clip.duration)} 秒，速度 ${"%.2f".format(clip.speed)} 倍")
     }
 }
 
@@ -111,8 +112,8 @@ private fun roundSpeed(value: Double) = (value * 100).toInt() / 100.0
 @Composable
 fun VolumePanel(clip: Clip, onApply: (Double) -> Unit, onMute: () -> Unit, onClose: () -> Unit) {
     var value by remember(clip.id) { mutableFloatStateOf(clip.volume.toFloat()) }
-    ToolPanel("Volume", onClose = onClose, onConfirm = onClose) {
-        ValueSlider("Volume", value, 0f..2f, { "${(it * 100).toInt()}%" }, onChange = { value = it }, onDone = { onApply(value.toDouble()) })
+    ToolPanel("音量", onClose = onClose, onConfirm = onClose) {
+        ValueSlider("音量", value, 0f..2f, { "${(it * 100).toInt()}%" }, onChange = { value = it }, onDone = { onApply(value.toDouble()) })
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             for (preset in listOf(0.0, 0.5, 1.0, 1.5, 2.0)) {
                 ChoiceChip("${(preset * 100).toInt()}%", selected = abs(clip.volume - preset) < 1e-3, onClick = {
@@ -122,7 +123,7 @@ fun VolumePanel(clip: Clip, onApply: (Double) -> Unit, onMute: () -> Unit, onClo
             }
         }
         if (clip.kind == ClipKind.Video) {
-            ChoiceChip(if (clip.muted) "Muted: tap for sound" else "Mute this clip", selected = clip.muted, onClick = onMute)
+            ChoiceChip(if (clip.muted) "已静音，点击恢复声音" else "将此片段静音", selected = clip.muted, onClick = onMute)
         }
     }
 }
@@ -131,8 +132,8 @@ fun VolumePanel(clip: Clip, onApply: (Double) -> Unit, onMute: () -> Unit, onClo
 @Composable
 fun OpacityPanel(clip: Clip, onApply: (Double) -> Unit, onClose: () -> Unit) {
     var value by remember(clip.id) { mutableFloatStateOf(clip.opacity.toFloat()) }
-    ToolPanel("Opacity", onClose = onClose, onConfirm = onClose) {
-        ValueSlider("Opacity", value, 0f..1f, { "${(it * 100).toInt()}%" }, onChange = { value = it }, onDone = { onApply(value.toDouble()) })
+    ToolPanel("不透明度", onClose = onClose, onConfirm = onClose) {
+        ValueSlider("不透明度", value, 0f..1f, { "${(it * 100).toInt()}%" }, onChange = { value = it }, onDone = { onApply(value.toDouble()) })
     }
 }
 
@@ -142,9 +143,9 @@ fun FadePanel(clip: Clip, onApply: (Double, Double) -> Unit, onClose: () -> Unit
     val most = (clip.duration / 2).coerceIn(0.1, 5.0).toFloat()
     var fadeIn by remember(clip.id) { mutableFloatStateOf(clip.fadeIn.toFloat().coerceAtMost(most)) }
     var fadeOut by remember(clip.id) { mutableFloatStateOf(clip.fadeOut.toFloat().coerceAtMost(most)) }
-    ToolPanel("Fade", onClose = onClose, onConfirm = onClose) {
-        ValueSlider("Fade in", fadeIn, 0f..most, { "%.1fs".format(it) }, onChange = { fadeIn = it }, onDone = { onApply(fadeIn.toDouble(), fadeOut.toDouble()) })
-        ValueSlider("Fade out", fadeOut, 0f..most, { "%.1fs".format(it) }, onChange = { fadeOut = it }, onDone = { onApply(fadeIn.toDouble(), fadeOut.toDouble()) })
+    ToolPanel("淡入淡出", onClose = onClose, onConfirm = onClose) {
+        ValueSlider("淡入", fadeIn, 0f..most, { "%.1fs".format(it) }, onChange = { fadeIn = it }, onDone = { onApply(fadeIn.toDouble(), fadeOut.toDouble()) })
+        ValueSlider("淡出", fadeOut, 0f..most, { "%.1fs".format(it) }, onChange = { fadeOut = it }, onDone = { onApply(fadeIn.toDouble(), fadeOut.toDouble()) })
     }
 }
 
@@ -180,8 +181,8 @@ fun TextPanel(
         onClose()
     }
 
-    ToolPanel(if (existing == null) "Add text" else if (caption) "Caption" else "Text", onClose = onClose, onConfirm = ::save) {
-        if (caption) PanelLabel("The words are this caption's; the look changes every caption.")
+    ToolPanel(if (existing == null) "添加文本" else if (caption) "字幕" else "文本", onClose = onClose, onConfirm = ::save) {
+        if (caption) PanelLabel("仅修改当前字幕的文字；样式会应用到所有字幕。")
         BasicTextField(
             value = content,
             onValueChange = { content = it },
@@ -195,17 +196,17 @@ fun TextPanel(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(Radii.md)).background(ConcatColors.launchField)
                         .padding(horizontal = Spacing.md, vertical = 10.dp),
                 ) {
-                    if (content.isEmpty()) Text("Enter text", style = ConcatType.title, color = ConcatColors.fgDim)
+                    if (content.isEmpty()) Text("输入文字", style = ConcatType.title, color = ConcatColors.fgDim)
                     field()
                 }
             },
         )
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-            ChoiceChip("Regular", selected = weight < 600, onClick = { weight = 400.0 })
-            ChoiceChip("Bold", selected = weight >= 600 && weight < 800, onClick = { weight = 700.0 })
-            ChoiceChip("Black", selected = weight >= 800, onClick = { weight = 900.0 })
+            ChoiceChip("常规", selected = weight < 600, onClick = { weight = 400.0 })
+            ChoiceChip("粗体", selected = weight >= 600 && weight < 800, onClick = { weight = 700.0 })
+            ChoiceChip("特粗", selected = weight >= 800, onClick = { weight = 900.0 })
         }
-        ValueSlider("Size", size, 0.03f..0.2f, { "${(it * 100).toInt()}" }, onChange = { size = it })
+        ValueSlider("大小", size, 0.03f..0.2f, { "${(it * 100).toInt()}" }, onChange = { size = it })
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             for (hex in TEXT_COLOURS) {
                 val picked = hex.equals(colour, ignoreCase = true)
@@ -258,13 +259,13 @@ fun PackagePanel(
         shelf.title,
         onClose = onClose,
         onConfirm = onClose,
-        actions = { GhostButton("All", onMore, icon = ConcatIcons.Search, height = 32.dp, modifier = Modifier.padding(end = Spacing.sm)) },
+        actions = { GhostButton("全部", onMore, icon = ConcatIcons.Search, height = 32.dp, modifier = Modifier.padding(end = Spacing.sm)) },
         padding = androidx.compose.foundation.layout.PaddingValues(vertical = Spacing.xs),
     ) {
         when {
             !state.loaded -> PanelLabel("Loading...", Modifier.padding(horizontal = Spacing.lg))
             state.error != null -> PanelLabel(state.error ?: "", Modifier.padding(horizontal = Spacing.lg))
-            clip == null && shelf != Shelf.Transitions -> PanelLabel("Select a clip to apply one.", Modifier.padding(horizontal = Spacing.lg))
+            clip == null && shelf != Shelf.Transitions -> PanelLabel("请先选择片段，再应用效果。", Modifier.padding(horizontal = Spacing.lg))
         }
         LazyRow(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -273,7 +274,7 @@ fun PackagePanel(
             if (shelf != Shelf.Transitions) {
                 item(key = "none") {
                     PackageTileSmall(
-                        name = "None",
+                        name = "无",
                         tint = null,
                         selected = links.isEmpty(),
                         enabled = clip != null && links.isNotEmpty(),
@@ -318,7 +319,7 @@ private fun LinkStrength(
     Column(Modifier.padding(horizontal = Spacing.lg)) {
         ValueSlider(
             // The effect's name says what its strength is; another knob is named after it.
-            if (knob.key == pkg.intensity) pkg.name else "${pkg.name} ${knob.label.lowercase()}",
+            if (knob.key == pkg.intensity) builtinText(pkg.name) else "${builtinText(pkg.name)} ${builtinText(knob.label)}",
             value,
             low..high,
             { if (knob.type == "int" || knob.step >= 1) "%.0f%s".format(it, knob.unit) else "%.2f%s".format(it, knob.unit) },
@@ -378,7 +379,7 @@ enum class AspectChoice(val label: String, val width: Int, val height: Int) {
 
 @Composable
 fun AspectPanel(view: ProjectView, onPick: (AspectChoice) -> Unit, onClose: () -> Unit) {
-    ToolPanel("Aspect ratio", onClose = onClose, onConfirm = onClose) {
+    ToolPanel("画面比例", onClose = onClose, onConfirm = onClose) {
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
             for (choice in AspectChoice.entries) {
                 val picked = view.width * choice.height == view.height * choice.width
@@ -407,14 +408,14 @@ private val BACKGROUNDS = listOf("#000000", "#ffffff", "#1e1e22", "#cbf53f", "#f
 
 @Composable
 fun BackgroundPanel(onPick: (JSONObject) -> Unit, onClose: () -> Unit) {
-    ToolPanel("Background", onClose = onClose, onConfirm = onClose) {
-        PanelLabel("Behind the main track, where the picture does not fill the frame.")
+    ToolPanel("背景", onClose = onClose, onConfirm = onClose) {
+        PanelLabel("设置主轨道下方、素材未覆盖区域的背景。")
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Box(
                 Modifier.size(40.dp).clip(RoundedCornerShape(Radii.sm)).background(ConcatColors.raised)
                     .clickable { onPick(JSONObject().put("kind", "blur").put("amount", 0.6)) },
                 contentAlignment = Alignment.Center,
-            ) { Text("Blur", style = ConcatType.caption, color = ConcatColors.fg) }
+            ) { Text("模糊", style = ConcatType.caption, color = ConcatColors.fg) }
             for (hex in BACKGROUNDS) {
                 Box(
                     Modifier.size(40.dp).clip(RoundedCornerShape(Radii.sm)).background(colourOf(hex))

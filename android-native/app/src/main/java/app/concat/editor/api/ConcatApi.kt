@@ -43,7 +43,7 @@ class ConcatApi(val engine: EngineBridge) {
         val reply = JSONObject(engine.call(text))
         reply.optJSONObject("error")?.let { error ->
             Log.w(TAG, "${request.optString("method")} refused: $error")
-            throw ApiException(error.optString("code", "failed"), error.optString("message", "the editor said no"))
+            throw ApiException(error.optString("code", "failed"), error.optString("message", "编辑器未能完成此操作"))
         }
         reply.opt("result") ?: JSONObject()
     }
@@ -63,7 +63,7 @@ class ConcatApi(val engine: EngineBridge) {
         )
         // The reply is the editor view, which names no folder; recents put
         // the new project first.
-        return listProjects().firstOrNull()?.path ?: throw ApiException("failed", "the new project is not in recents")
+        return listProjects().firstOrNull()?.path ?: throw ApiException("failed", "最近项目中未找到新建的工程")
     }
 
     suspend fun open(path: String) = view(method("project.open").put("path", path))
@@ -118,7 +118,7 @@ class ConcatApi(val engine: EngineBridge) {
 
     private fun decodePicture(reply: JSONObject): ByteArray {
         val text = reply.optString("png").ifEmpty { reply.optString("pngBase64") }
-        if (text.isEmpty()) throw ApiException("failed", "no picture in the reply")
+        if (text.isEmpty()) throw ApiException("failed", "返回结果中没有画面")
         return android.util.Base64.decode(text, android.util.Base64.DEFAULT)
     }
     suspend fun close(path: String, save: Boolean) = request(method("project.close").put("path", path).put("save", save))

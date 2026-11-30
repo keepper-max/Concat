@@ -3,6 +3,7 @@
 
 package app.concat.editor.ui.settings
 
+import app.concat.editor.ui.builtinText
 import android.app.Application
 import android.content.ClipData
 import android.content.Context
@@ -95,43 +96,43 @@ fun SettingsScreen(onBack: () -> Unit, model: SettingsViewModel = viewModel()) {
     Column(Modifier.fillMaxSize().background(Palette.background).safeDrawingPadding()) {
         Row(Modifier.fillMaxWidth().height(52.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) {
-                Icon(ConcatIcons.ChevronLeft, contentDescription = "Back", tint = Palette.text)
+                Icon(ConcatIcons.ChevronLeft, contentDescription = "返回", tint = Palette.text)
             }
-            Text("Settings", color = Palette.text, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
+            Text("设置", color = Palette.text, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
         }
         LazyColumn(
             Modifier.fillMaxSize().padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            item { Heading("Captions models") }
+            item { Heading("字幕模型") }
             items(models.info.transcribers, key = { "t-${it.id}" }) { info ->
                 ModelRow(info, models.downloads[info.id]?.fraction, onDownload = { model.models.download(info) }, onDelete = { deleting = info })
             }
-            item { Heading("Read-aloud models") }
+            item { Heading("朗读模型") }
             items(models.info.speech, key = { "s-${it.id}" }) { info ->
                 ModelRow(info, models.downloads[info.id]?.fraction, onDownload = { model.models.download(info) }, onDelete = { deleting = info })
             }
-            if (!models.loaded) item { Text("Loading...", color = Palette.muted, fontSize = 12.sp) }
-            item { Heading("About") }
+            if (!models.loaded) item { Text("正在加载…", color = Palette.muted, fontSize = 12.sp) }
+            item { Heading("关于") }
             item {
                 Column(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Palette.surface).padding(12.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    About("App", "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
-                    About("Engine", version?.concat ?: "...")
+                    About("应用", "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
+                    About("引擎", version?.concat ?: "...")
                     About("API", version?.apiVersion ?: "...")
-                    About("Runs on", if (model.fake) "In-memory stand-in" else "Native engine")
-                    if (!version?.capabilities.isNullOrEmpty()) About("Serves", version?.capabilities.orEmpty().joinToString(", "))
+                    About("运行模式", if (model.fake) "临时演示引擎" else "原生剪辑引擎")
+                    if (!version?.capabilities.isNullOrEmpty()) About("支持的能力", version?.capabilities.orEmpty().joinToString(", "))
                 }
             }
             item {
                 val context = LocalContext.current
                 var noLog by remember { mutableStateOf(false) }
                 OutlinedButton(onClick = { noLog = !shareLatestLog(context) }, modifier = Modifier.fillMaxWidth()) {
-                    Text("Share the log")
+                    Text("分享日志")
                 }
-                if (noLog) Text("There is no log yet.", color = Palette.muted, fontSize = 12.sp)
+                if (noLog) Text("暂无日志。", color = Palette.muted, fontSize = 12.sp)
             }
             item { Spacer(Modifier.height(24.dp)) }
         }
@@ -144,16 +145,16 @@ fun SettingsScreen(onBack: () -> Unit, model: SettingsViewModel = viewModel()) {
                 TextButton(onClick = {
                     model.models.delete(info)
                     deleting = null
-                }) { Text("Delete") }
+                }) { Text("删除") }
             },
-            dismissButton = { TextButton(onClick = { deleting = null }) { Text("Keep") } },
-            text = { Text("Delete ${info.label}? It frees ${sizeLabel(info.sizeBytes)}; it can be downloaded again.") },
+            dismissButton = { TextButton(onClick = { deleting = null }) { Text("保留") } },
+            text = { Text("删除 ${builtinText(info.label)}？将释放 ${sizeLabel(info.sizeBytes)}，之后可重新下载。") },
         )
     }
     models.error?.let { message ->
         AlertDialog(
             onDismissRequest = model.models::dismissError,
-            confirmButton = { TextButton(onClick = model.models::dismissError) { Text("OK") } },
+            confirmButton = { TextButton(onClick = model.models::dismissError) { Text("确定") } },
             text = { Text(message) },
         )
     }
@@ -176,14 +177,14 @@ private fun ModelRow(info: ModelInfo, progress: Float?, onDownload: () -> Unit, 
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Palette.surface).padding(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(info.label, color = Palette.text, fontWeight = FontWeight.Medium)
+                Text(builtinText(info.label), color = Palette.text, fontWeight = FontWeight.Medium)
                 ModelFacts(info)
             }
             when {
                 progress != null -> Text("${(progress * 100).toInt()}%", color = Palette.accent, fontSize = 12.sp)
-                info.downloaded && info.sizeBytes > 0 -> OutlinedButton(onClick = onDelete) { Text("Delete") }
-                info.downloaded -> Text("Ready", color = Palette.muted, fontSize = 12.sp)
-                else -> OutlinedButton(onClick = onDownload) { Text("Download") }
+                info.downloaded && info.sizeBytes > 0 -> OutlinedButton(onClick = onDelete) { Text("删除") }
+                info.downloaded -> Text("就绪", color = Palette.muted, fontSize = 12.sp)
+                else -> OutlinedButton(onClick = onDownload) { Text("下载") }
             }
         }
         if (progress != null) {
@@ -206,11 +207,11 @@ private fun shareLatestLog(context: Context): Boolean {
     val send = Intent(Intent.ACTION_SEND)
         .setType("text/plain")
         .putExtra(Intent.EXTRA_STREAM, uri)
-        .putExtra(Intent.EXTRA_SUBJECT, "守密人 log ${newest.name}")
+        .putExtra(Intent.EXTRA_SUBJECT, "守密人剪辑器日志 ${newest.name}")
         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     // The chooser reads the file too, for its preview; the grant reaches
     // it through the clip.
     send.clipData = ClipData.newRawUri(newest.name, uri)
-    context.startActivity(Intent.createChooser(send, "Share the log").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    context.startActivity(Intent.createChooser(send, "分享日志").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     return true
 }

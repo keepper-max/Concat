@@ -3,9 +3,9 @@
 
 package app.concat.editor.ui.projects
 
+import app.concat.editor.media.safeFileName
 import android.app.Application
 import android.graphics.BitmapFactory
-import android.text.format.DateUtils
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -183,14 +183,14 @@ class ProjectsViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch {
             try {
                 val source = File(project.path)
-                val name = uniqueName("${project.name} copy")
-                val target = File(source.parentFile, name.replace(Regex("[^A-Za-z0-9 _.-]"), "_"))
+                val name = uniqueName("${project.name} 副本")
+                val target = File(source.parentFile, safeFileName(name))
                 withContext(Dispatchers.IO) { source.copyRecursively(target, overwrite = false) }
                 app.api.open(target.absolutePath)
                 app.api.rename(target.absolutePath, name)
                 app.api.close(target.absolutePath, save = false)
             } catch (error: Exception) {
-                _ui.update { it.copy(message = error.message ?: "The copy did not work.") }
+                _ui.update { it.copy(message = error.message ?: "复制未完成。") }
             }
             reload()
         }
@@ -252,30 +252,30 @@ fun ProjectsScreen(
         item(span = { GridItemSpan(maxLineSpan) }) {
             Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("守密人", style = ConcatType.display, color = ConcatColors.fg, modifier = Modifier.weight(1f))
-                    IconAction(ConcatIcons.Settings, "Settings", onSettings)
+                    Text("守密人剪辑器", style = ConcatType.display, color = ConcatColors.fg, modifier = Modifier.weight(1f))
+                    IconAction(ConcatIcons.Settings, "设置", onSettings)
                 }
                 if (ui.fake) {
-                    Text("In-memory engine: built without the native library", style = ConcatType.caption, color = ConcatColors.fgDim)
+                    Text("临时演示模式：未包含原生剪辑引擎", style = ConcatType.caption, color = ConcatColors.fgDim)
                 }
             }
         }
         item(span = { GridItemSpan(maxLineSpan) }) { NewProjectCard { creating = "" } }
         item(span = { GridItemSpan(maxLineSpan) }) {
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                QuickAction(ConcatIcons.Rows, "Auto captions", Modifier.weight(1f)) { creating = "captions" }
-                QuickAction(ConcatIcons.Waveform, "Text to speech", Modifier.weight(1f)) { creating = "speech" }
-                QuickAction(ConcatIcons.Slot, "Templates", Modifier.weight(1f), note = "Soon", enabled = false) {}
+                QuickAction(ConcatIcons.Rows, "自动字幕", Modifier.weight(1f)) { creating = "captions" }
+                QuickAction(ConcatIcons.Waveform, "文本转语音", Modifier.weight(1f)) { creating = "speech" }
+                QuickAction(ConcatIcons.Slot, "模板", Modifier.weight(1f), note = "即将推出", enabled = false) {}
             }
         }
         item(span = { GridItemSpan(maxLineSpan) }) {
             Row(Modifier.padding(top = Spacing.sm), verticalAlignment = Alignment.CenterVertically) {
-                Text("Projects", style = ConcatType.title, color = ConcatColors.fg)
+                Text("工程", style = ConcatType.title, color = ConcatColors.fg)
                 if (ui.projects.isNotEmpty()) {
                     Text("  ${ui.projects.size}", style = ConcatType.label, color = ConcatColors.fgDim)
                 }
                 Spacer(Modifier.weight(1f))
-                IconAction(if (searching) ConcatIcons.Close else ConcatIcons.Search, if (searching) "Stop searching" else "Search", {
+                IconAction(if (searching) ConcatIcons.Close else ConcatIcons.Search, if (searching) "结束搜索" else "搜索", {
                     searching = !searching
                     if (!searching) query = ""
                 }, size = 20.dp)
@@ -287,7 +287,7 @@ fun ProjectsScreen(
         if (!ui.loading && shown.isEmpty()) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Text(
-                    if (ui.projects.isEmpty()) "No projects yet. Start one above." else "Nothing matches \"$query\".",
+                    if (ui.projects.isEmpty()) "还没有工程，从上方新建一个。" else "没有与\"$query\"匹配的工程。",
                     style = ConcatType.body,
                     color = ConcatColors.fgMuted,
                     modifier = Modifier.padding(vertical = Spacing.xl),
@@ -315,7 +315,7 @@ fun ProjectsScreen(
         )
     }
     renaming?.let { project ->
-        NameDialog("Rename project", project.name, "Rename", onDismiss = { renaming = null }) {
+        NameDialog("重命名工程", project.name, "重命名", onDismiss = { renaming = null }) {
             model.rename(project, it)
             renaming = null
         }
@@ -324,22 +324,22 @@ fun ProjectsScreen(
         AlertDialog(
             onDismissRequest = { deleting = null },
             containerColor = ConcatColors.launchRaised,
-            title = { Text("Delete \"${project.name}\"?", style = ConcatType.title) },
-            text = { Text("The project and its folder go for good. Media picked from the phone stays on the phone.", style = ConcatType.body, color = ConcatColors.fgMuted) },
+            title = { Text("删除\"${project.name}\"？", style = ConcatType.title) },
+            text = { Text("工程及其文件夹将被永久删除。从手机导入的原始素材不会被删除。", style = ConcatType.body, color = ConcatColors.fgMuted) },
             confirmButton = {
                 TextButton(onClick = {
                     model.delete(project)
                     deleting = null
-                }) { Text("Delete", color = ConcatColors.danger) }
+                }) { Text("删除", color = ConcatColors.danger) }
             },
-            dismissButton = { TextButton(onClick = { deleting = null }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { deleting = null }) { Text("取消") } },
         )
     }
     ui.message?.let { message ->
         AlertDialog(
             onDismissRequest = model::dismissMessage,
             containerColor = ConcatColors.launchRaised,
-            confirmButton = { TextButton(onClick = model::dismissMessage) { Text("OK") } },
+            confirmButton = { TextButton(onClick = model::dismissMessage) { Text("确定") } },
             text = { Text(message) },
         )
     }
@@ -351,7 +351,7 @@ private fun NewProjectCard(onClick: () -> Unit) {
         Modifier.fillMaxWidth().height(128.dp).clip(RoundedCornerShape(Radii.xl))
             .background(Brush.linearGradient(listOf(Color(0xFF2A3A10), ConcatColors.launchRaised, ConcatColors.launchPanel)))
             .border(1.dp, ConcatColors.line, RoundedCornerShape(Radii.xl))
-            .clickable(onClickLabel = "New project", onClick = onClick),
+            .clickable(onClickLabel = "新建工程", onClick = onClick),
         contentAlignment = Alignment.CenterStart,
     ) {
         Row(Modifier.padding(horizontal = Spacing.xl), verticalAlignment = Alignment.CenterVertically) {
@@ -360,9 +360,9 @@ private fun NewProjectCard(onClick: () -> Unit) {
             }
             Spacer(Modifier.width(Spacing.lg))
             Column {
-                Text("New project", style = ConcatType.title.copy(fontSize = ConcatType.title.fontSize * 1.15f), color = ConcatColors.fg)
+                Text("新建工程", style = ConcatType.title.copy(fontSize = ConcatType.title.fontSize * 1.15f), color = ConcatColors.fg)
                 Spacer(Modifier.height(2.dp))
-                Text("Video, photos and sound, cut on the phone", style = ConcatType.label, color = ConcatColors.fgMuted)
+                Text("在手机上剪辑视频、图片与声音", style = ConcatType.label, color = ConcatColors.fgMuted)
             }
         }
     }
@@ -405,7 +405,7 @@ private fun SearchField(query: String, onChange: (String) -> Unit) {
                 ConcatIcon(ConcatIcons.Search, tint = ConcatColors.fgDim, size = 18.dp)
                 Spacer(Modifier.width(Spacing.sm))
                 Box(Modifier.weight(1f)) {
-                    if (query.isEmpty()) Text("Search projects", style = ConcatType.body, color = ConcatColors.fgDim)
+                    if (query.isEmpty()) Text("搜索工程", style = ConcatType.body, color = ConcatColors.fgDim)
                     field()
                 }
             }
@@ -426,7 +426,7 @@ private fun ProjectTile(card: ProjectCard, onOpen: () -> Unit, onRename: () -> U
                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                 menu = true
             },
-            onLongClickLabel = "More",
+            onLongClickLabel = "更多",
         ),
     ) {
         Box(Modifier.fillMaxWidth().aspectRatio(0.92f).clip(RoundedCornerShape(Radii.lg)).background(ConcatColors.launchPanel)) {
@@ -456,17 +456,17 @@ private fun ProjectTile(card: ProjectCard, onOpen: () -> Unit, onRename: () -> U
                     .clip(RoundedCornerShape(Radii.xs)).background(Color.Black.copy(alpha = 0.45f)).padding(horizontal = 5.dp, vertical = 2.dp),
             )
             Box(Modifier.align(Alignment.TopEnd)) {
-                IconAction(ConcatIcons.More, "More", { menu = true }, tint = Color.White, size = 18.dp, box = 36.dp)
+                IconAction(ConcatIcons.More, "更多", { menu = true }, tint = Color.White, size = 18.dp, box = 36.dp)
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = ConcatColors.launchRaised) {
-                    DropdownMenuItem(text = { Text("Rename") }, leadingIcon = { ConcatIcon(ConcatIcons.TextMark, size = 18.dp) }, onClick = {
+                    DropdownMenuItem(text = { Text("重命名") }, leadingIcon = { ConcatIcon(ConcatIcons.TextMark, size = 18.dp) }, onClick = {
                         menu = false
                         onRename()
                     })
-                    DropdownMenuItem(text = { Text("Duplicate") }, leadingIcon = { ConcatIcon(ConcatIcons.Copy, size = 18.dp) }, onClick = {
+                    DropdownMenuItem(text = { Text("复制") }, leadingIcon = { ConcatIcon(ConcatIcons.Copy, size = 18.dp) }, onClick = {
                         menu = false
                         onDuplicate()
                     })
-                    DropdownMenuItem(text = { Text("Delete", color = ConcatColors.danger) }, leadingIcon = { ConcatIcon(ConcatIcons.Trash, tint = ConcatColors.danger, size = 18.dp) }, onClick = {
+                    DropdownMenuItem(text = { Text("删除", color = ConcatColors.danger) }, leadingIcon = { ConcatIcon(ConcatIcons.Trash, tint = ConcatColors.danger, size = 18.dp) }, onClick = {
                         menu = false
                         onDelete()
                     })
@@ -484,21 +484,28 @@ private fun ProjectTile(card: ProjectCard, onOpen: () -> Unit, onRename: () -> U
 private fun openedLabel(openedAt: Long): String {
     if (openedAt <= 0) return ""
     val ms = if (openedAt < 100_000_000_000L) openedAt * 1000 else openedAt
-    return DateUtils.getRelativeTimeSpanString(ms, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString()
+    val minutes = ((System.currentTimeMillis() - ms).coerceAtLeast(0) / 60_000)
+    return when {
+        minutes < 1 -> "刚刚"
+        minutes < 60 -> "${minutes} 分钟前"
+        minutes < 24 * 60 -> "${minutes / 60} 小时前"
+        minutes < 7 * 24 * 60 -> "${minutes / (24 * 60)} 天前"
+        else -> SimpleDateFormat("yyyy年M月d日", Locale.SIMPLIFIED_CHINESE).format(Date(ms))
+    }
 }
 
 @Composable
 private fun NewProjectDialog(onDismiss: () -> Unit, onCreate: (String, Aspect) -> Unit) {
     // A name of its own by default: a second "Untitled" would be refused as a folder that exists.
-    var name by remember { mutableStateOf("Project " + SimpleDateFormat("MMM d HH.mm", Locale.getDefault()).format(Date())) }
+    var name by remember { mutableStateOf("工程 " + SimpleDateFormat("M月d日 HH.mm", Locale.SIMPLIFIED_CHINESE).format(Date())) }
     var aspect by remember { mutableStateOf(Aspect.Portrait) }
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = ConcatColors.launchRaised,
-        title = { Text("New project", style = ConcatType.title) },
+        title = { Text("新建工程", style = ConcatType.title) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-                OutlinedTextField(value = name, onValueChange = { name = it }, singleLine = true, label = { Text("Name") })
+                OutlinedTextField(value = name, onValueChange = { name = it }, singleLine = true, label = { Text("名称") })
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                     for (option in Aspect.entries) {
                         ChoiceChip(option.label, selected = aspect == option, onClick = { aspect = option })
@@ -507,8 +514,8 @@ private fun NewProjectDialog(onDismiss: () -> Unit, onCreate: (String, Aspect) -
                 Text("30 fps", style = ConcatType.caption, color = ConcatColors.fgDim)
             }
         },
-        confirmButton = { TextButton(onClick = { onCreate(name.ifBlank { "Untitled" }, aspect) }) { Text("Create") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = { TextButton(onClick = { onCreate(name.ifBlank { "未命名项目" }, aspect) }) { Text("创建") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
     )
 }
 
@@ -521,6 +528,6 @@ private fun NameDialog(title: String, current: String, action: String, onDismiss
         title = { Text(title, style = ConcatType.title) },
         text = { OutlinedTextField(value = name, onValueChange = { name = it }, singleLine = true) },
         confirmButton = { TextButton(onClick = { onDone(name) }, enabled = name.isNotBlank()) { Text(action) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
     )
 }

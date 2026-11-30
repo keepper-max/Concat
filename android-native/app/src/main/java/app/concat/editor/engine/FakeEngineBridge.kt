@@ -126,13 +126,13 @@ class FakeEngineBridge(context: Context) : EngineBridge {
         "clips.useReversed" -> session(request).let { session ->
             edit(session) {
                 // The fake writes no copy: the clip is only marked as shown backwards.
-                val clip = session.clip(request.getString("clipId")) ?: throw Refusal("invalid", "no such clip")
+                val clip = session.clip(request.getString("clipId")) ?: throw Refusal("invalid", "未找到该片段")
                 clip.put("name", clip.optString("name").removeSuffix(" (reversed)") + " (reversed)")
                 null
             }
         }
         "reverse.cancel" -> JSONObject().also { cancelled += request.getString("job") }
-        else -> throw Refusal("invalid", "the in-memory engine does not answer $method")
+        else -> throw Refusal("invalid", "临时演示引擎不支持 $method")
     }
 
     // -- frames, strips and outlines ----------------------------------------
@@ -140,7 +140,7 @@ class FakeEngineBridge(context: Context) : EngineBridge {
     private fun setVideo(session: Session, video: JSONObject): String? {
         val width = video.optInt("width")
         val height = video.optInt("height")
-        if (width <= 0 || height <= 0) throw Refusal("invalid", "a frame needs a size")
+        if (width <= 0 || height <= 0) throw Refusal("invalid", "需要指定画面尺寸")
         val current = session.timeline.optJSONObject("video") ?: JSONObject()
         current.put("width", width).put("height", height)
             .put("rateNum", video.optLong("rateNum", current.optLong("rateNum", 30)))
@@ -176,7 +176,7 @@ class FakeEngineBridge(context: Context) : EngineBridge {
         val cover = session.project.optJSONObject("cover")
         if (cover?.optString("kind") == "picture") {
             val source = android.graphics.BitmapFactory.decodeFile(cover.optString("path"))
-                ?: throw Refusal("failed", "${cover.optString("path")} would not open")
+                ?: throw Refusal("failed", "无法打开 ${cover.optString("path")}")
             val width = request.optInt("width", 270).coerceIn(8, 2048)
             val height = request.optInt("height", 480).coerceIn(8, 2048)
             val scale = maxOf(width.toFloat() / source.width, height.toFloat() / source.height)
@@ -197,7 +197,7 @@ class FakeEngineBridge(context: Context) : EngineBridge {
     private fun previewFrame(request: JSONObject): JSONObject {
         val path = request.getString("path")
         val view = sessions[path]?.view ?: File(path, DOCUMENT).takeIf { it.exists() }?.let { JSONObject(it.readText()) }
-            ?: throw Refusal("notOpen", "$path is not a project")
+            ?: throw Refusal("notOpen", "$path 不是有效工程")
         val video = view.optJSONObject("project")?.optJSONArray("timelines")?.optJSONObject(0)?.optJSONObject("video")
         val frameWidth = video?.optInt("width", 1080) ?: 1080
         val frameHeight = video?.optInt("height", 1920) ?: 1920
@@ -268,33 +268,33 @@ class FakeEngineBridge(context: Context) : EngineBridge {
                 .put("englishOnly", englishOnly).put("sizeBytes", size).put("downloaded", id in have)
         return JSONObject()
             .put("transcribers", JSONArray()
-                .put(model("tiny.en", "Tiny (English)", "Fastest; misses more words.", "", true, 75_000_000))
-                .put(model("base", "Base", "Any language; a good balance.", "", false, 142_000_000))
-                .put(model("small", "Small", "Hears best; slowest on a phone.", "", false, 466_000_000)))
+                .put(model("tiny.en", "Tiny (English)", "速度最快，但可能漏识别更多文字。", "", true, 75_000_000))
+                .put(model("base", "基础模型", "支持多种语言，兼顾速度与准确度。", "", false, 142_000_000))
+                .put(model("small", "小型模型", "识别效果较好，在手机上运行较慢。", "", false, 466_000_000)))
             .put("speech", JSONArray()
-                .put(model("system", "Phone voice", "The voice the phone has; nothing to download.", "system", false, 0)
+                .put(model("system", "系统语音", "使用手机的语音服务，无需下载模型。", "system", false, 0)
                     .put("downloaded", true))
-                .put(model("chatterbox", "Chatterbox", "Natural voices; a large download.", "chatterbox", false, 520_000_000)))
+                .put(model("chatterbox", "Chatterbox", "自然音色，需要下载较大的模型。", "chatterbox", false, 520_000_000)))
             .put("voices", JSONArray()
-                .put(JSONObject().put("id", 0).put("name", "Default").put("family", "system"))
+                .put(JSONObject().put("id", 0).put("name", "默认").put("family", "system"))
                 .put(JSONObject().put("id", 1).put("name", "Ava").put("family", "chatterbox"))
                 .put(JSONObject().put("id", 2).put("name", "Noah").put("family", "chatterbox"))
                 .put(JSONObject().put("id", 3).put("name", "Mia").put("family", "chatterbox")))
     }
 
     private fun modelsDownload(kind: String, id: String): JSONObject {
-        if (kind != "transcriber" && kind != "speech") throw Refusal("invalid", "$kind is not a model kind")
+        if (kind != "transcriber" && kind != "speech") throw Refusal("invalid", "$kind 不是有效模型类型")
         val size = modelsList().let { all ->
             (all.getJSONArray("transcribers").objectsList() + all.getJSONArray("speech").objectsList())
                 .firstOrNull { it.getString("id") == id }?.getLong("sizeBytes")
-        } ?: throw Refusal("notFound", "no model $id")
+        } ?: throw Refusal("notFound", "未找到模型 $id")
         val job = "j${nextJob++}"
         thread(name = "fake-model-$job") {
             fun send(event: JSONObject) = _events.tryEmit(event.put("job", job).put("id", id).toString())
             val total = max(1L, size)
             for (step in 1..40) {
                 if (synchronized(this) { cancelled.remove(job) }) {
-                    send(JSONObject().put("event", "models.failed").put("error", JSONObject().put("code", "cancelled").put("message", "Cancelled.")))
+                    send(JSONObject().put("event", "models.failed").put("error", JSONObject().put("code", "cancelled").put("message", "已取消。")))
                     return@thread
                 }
                 send(JSONObject().put("event", "models.progress").put("received", total * step / 40).put("total", total).put("unpacking", step == 40))
@@ -309,9 +309,9 @@ class FakeEngineBridge(context: Context) : EngineBridge {
     private fun transcribe(request: JSONObject): JSONObject {
         val session = session(request)
         val clipId = request.getString("clipId")
-        val clip = session.clip(clipId) ?: throw Refusal("notFound", "no clip $clipId")
+        val clip = session.clip(clipId) ?: throw Refusal("notFound", "未找到片段 $clipId")
         val model = request.getString("model")
-        if (model !in downloadedModels()) throw Refusal("refused", "$model is not downloaded")
+        if (model !in downloadedModels()) throw Refusal("refused", "尚未下载 $model")
         val job = "j${nextJob++}"
         val path = session.path
         val heard = clip.getDouble("duration") * clip.getDouble("speed")
@@ -322,7 +322,7 @@ class FakeEngineBridge(context: Context) : EngineBridge {
             for ((stage, steps) in stages) {
                 for (step in 1..steps) {
                     if (synchronized(this) { cancelled.remove(job) }) {
-                        send(JSONObject().put("event", "captions.failed").put("error", JSONObject().put("code", "cancelled").put("message", "Cancelled.")))
+                        send(JSONObject().put("event", "captions.failed").put("error", JSONObject().put("code", "cancelled").put("message", "已取消。")))
                         return@thread
                     }
                     send(JSONObject().put("event", "captions.progress").put("stage", stage)
@@ -345,7 +345,7 @@ class FakeEngineBridge(context: Context) : EngineBridge {
     }
 
     private fun placeCaptions(session: Session, request: JSONObject): String? {
-        val clip = session.clip(request.getString("clipId")) ?: throw Refusal("notFound", "that clip is gone")
+        val clip = session.clip(request.getString("clipId")) ?: throw Refusal("notFound", "该片段已被移除")
         val size = when (request.optString("size", "medium")) { "small" -> 0.045; "large" -> 0.09; else -> 0.065 }
         val offsetY = when (request.optString("placement", "bottom")) { "top" -> -0.35; "middle" -> 0.0; else -> 0.35 }
         val speed = clip.getDouble("speed")
@@ -379,9 +379,9 @@ class FakeEngineBridge(context: Context) : EngineBridge {
     private fun speak(request: JSONObject): JSONObject {
         val session = session(request)
         val text = request.getString("text").trim()
-        if (text.isEmpty()) throw Refusal("invalid", "there is nothing to say")
+        if (text.isEmpty()) throw Refusal("invalid", "请输入需要朗读的文字")
         val model = request.getString("model")
-        if (model != "system" && model !in downloadedModels()) throw Refusal("refused", "$model is not downloaded")
+        if (model != "system" && model !in downloadedModels()) throw Refusal("refused", "尚未下载 $model")
         val speed = request.optDouble("speed", 1.0).takeIf { !it.isNaN() && it > 0 } ?: 1.0
         val job = "j${nextJob++}"
         val path = session.path
@@ -391,7 +391,7 @@ class FakeEngineBridge(context: Context) : EngineBridge {
             fun send(event: JSONObject) = _events.tryEmit(event.put("job", job).put("path", path).toString())
             for (step in 1..25) {
                 if (synchronized(this) { cancelled.remove(job) }) {
-                    send(JSONObject().put("event", "speech.failed").put("error", JSONObject().put("code", "cancelled").put("message", "Cancelled.")))
+                    send(JSONObject().put("event", "speech.failed").put("error", JSONObject().put("code", "cancelled").put("message", "已取消。")))
                     return@thread
                 }
                 send(JSONObject().put("event", "speech.progress").put("stage", if (step < 5) "loading" else "reading").put("fraction", step / 25.0))
@@ -401,7 +401,7 @@ class FakeEngineBridge(context: Context) : EngineBridge {
                 writeTone(file, seconds)
                 send(JSONObject().put("event", "speech.done").put("file", file.absolutePath).put("duration", seconds))
             } catch (failure: Exception) {
-                send(JSONObject().put("event", "speech.failed").put("error", JSONObject().put("code", "failed").put("message", failure.message ?: "write failed")))
+                send(JSONObject().put("event", "speech.failed").put("error", JSONObject().put("code", "failed").put("message", failure.message ?: "写入失败")))
             }
         }
         return JSONObject().put("job", job).put("path", path).put("output", file.absolutePath)
@@ -409,13 +409,13 @@ class FakeEngineBridge(context: Context) : EngineBridge {
 
     /** `clips.freeze`: the clip split at `time`, a hold of it laid between, the lane moved on. */
     private fun freeze(session: Session, request: JSONObject): String? = with(session) {
-        val clip = clip(request.getString("clipId")) ?: throw Refusal("invalid", "no such clip")
+        val clip = clip(request.getString("clipId")) ?: throw Refusal("invalid", "未找到该片段")
         val kind = clip.optString("kind")
-        if (kind != "video" && kind != "image") throw Refusal("invalid", "only a picture holds")
+        if (kind != "video" && kind != "image") throw Refusal("invalid", "此操作仅支持画面素材")
         val time = request.getDouble("time")
         val hold = request.optDouble("duration", 1.0).takeIf { !it.isNaN() && it > 0 } ?: 1.0
         val start = clip.getDouble("start")
-        if (time <= start + MIN || time >= clip.end() - MIN) throw Refusal("invalid", "$time s is not inside the clip")
+        if (time <= start + MIN || time >= clip.end() - MIN) throw Refusal("invalid", "$time 秒不在片段范围内")
         val track = clip.getString("trackId")
         shift(track, time, hold, except = clip.getString("id"))
         val tail = JSONObject(clip.toString()).put("id", mint("c")).put("start", time + hold)
@@ -423,7 +423,7 @@ class FakeEngineBridge(context: Context) : EngineBridge {
             .put("sourceStart", clip.getDouble("sourceStart") + (time - start) * clip.getDouble("speed"))
         val id = mint("c")
         val still = JSONObject(clip.toString()).put("id", id).put("start", time).put("duration", hold)
-            .put("name", "Freeze").put("speed", 1.0)
+            .put("name", "定格").put("speed", 1.0)
         clip.put("duration", time - start)
         clips.put(still)
         clips.put(tail)
@@ -432,10 +432,10 @@ class FakeEngineBridge(context: Context) : EngineBridge {
 
     /** `clips.replace`: the file imported, the clip pointed at it in place. */
     private fun replace(session: Session, request: JSONObject): String? = with(session) {
-        val clip = clip(request.getString("clipId")) ?: throw Refusal("invalid", "no such clip")
+        val clip = clip(request.getString("clipId")) ?: throw Refusal("invalid", "未找到该片段")
         val file = request.getString("file")
         import(session, file)
-        val media = media.objectsList().firstOrNull { it.getString("path") == file } ?: throw Refusal("failed", "$file would not import")
+        val media = media.objectsList().firstOrNull { it.getString("path") == file } ?: throw Refusal("failed", "无法导入 $file")
         clip.put("mediaId", media.getString("id")).put("name", media.optString("name"))
         null
     }
@@ -443,8 +443,8 @@ class FakeEngineBridge(context: Context) : EngineBridge {
     /** `clips.reverse`: a job that pretends to write the copy. */
     private fun reverse(request: JSONObject): JSONObject {
         val session = session(request)
-        val clip = session.clip(request.getString("clipId")) ?: throw Refusal("invalid", "no such clip")
-        if (clip.optString("kind") !in setOf("video", "audio")) throw Refusal("invalid", "nothing to reverse")
+        val clip = session.clip(request.getString("clipId")) ?: throw Refusal("invalid", "未找到该片段")
+        if (clip.optString("kind") !in setOf("video", "audio")) throw Refusal("invalid", "没有可倒放的片段")
         val job = "j${nextJob++}"
         val path = session.path
         val clipId = clip.getString("id")
@@ -454,7 +454,7 @@ class FakeEngineBridge(context: Context) : EngineBridge {
             fun send(event: JSONObject) = _events.tryEmit(event.put("job", job).put("path", path).put("clipId", clipId).toString())
             for (step in 1..20) {
                 if (synchronized(this) { cancelled.remove(job) }) {
-                    send(JSONObject().put("event", "reverse.failed").put("error", JSONObject().put("code", "cancelled").put("message", "Cancelled.")))
+                    send(JSONObject().put("event", "reverse.failed").put("error", JSONObject().put("code", "cancelled").put("message", "已取消。")))
                     return@thread
                 }
                 send(JSONObject().put("event", "reverse.progress").put("fraction", step / 20.0))
@@ -484,7 +484,7 @@ class FakeEngineBridge(context: Context) : EngineBridge {
     }
 
     private fun session(request: JSONObject): Session =
-        sessions[request.getString("path")] ?: throw Refusal("notOpen", "${request.getString("path")} is not open")
+        sessions[request.getString("path")] ?: throw Refusal("notOpen", "尚未打开 ${request.getString("path")}")
 
     private fun Session.viewOut(createdId: String? = null): JSONObject {
         val out = JSONObject(view.toString()).put("canUndo", undo.isNotEmpty()).put("canRedo", redo.isNotEmpty())
@@ -510,10 +510,10 @@ class FakeEngineBridge(context: Context) : EngineBridge {
     }
 
     private fun create(request: JSONObject): JSONObject {
-        val name = request.getString("name").ifBlank { "Untitled" }
+        val name = request.getString("name").ifBlank { "未命名项目" }
         val video = request.optJSONObject("video") ?: JSONObject().put("width", 1080).put("height", 1920).put("rateNum", 30).put("rateDen", 1)
         val folder = File(request.getString("location"), name.replace(Regex("[^A-Za-z0-9 _-]"), "_"))
-        if (File(folder, DOCUMENT).exists()) throw Refusal("failed", "a project is already in ${folder.path}")
+        if (File(folder, DOCUMENT).exists()) throw Refusal("failed", "${folder.path} 中已有工程")
         folder.mkdirs()
         val view = JSONObject()
             .put("project", JSONObject()
@@ -535,7 +535,7 @@ class FakeEngineBridge(context: Context) : EngineBridge {
     private fun open(path: String): Session {
         sessions[path]?.let { return it }
         val file = File(path, DOCUMENT)
-        if (!file.exists()) throw Refusal("failed", "no project in $path")
+        if (!file.exists()) throw Refusal("failed", "$path 中没有工程")
         val session = Session(path, JSONObject(file.readText()))
         // Ids minted from here on must not be ones the document already holds
         // (the counter starts again with every process).
@@ -638,7 +638,7 @@ class FakeEngineBridge(context: Context) : EngineBridge {
             "addTextClip" -> {
                 val start = max(0.0, command.getDouble("start"))
                 val length = command.optDouble("duration", 3.0).takeIf { !it.isNaN() } ?: 3.0
-                val style = command.optJSONObject("style") ?: JSONObject().put("content", "Your text")
+                val style = command.optJSONObject("style") ?: JSONObject().put("content", "你的文字")
                 val track = command.optString("trackId").takeIf { !command.isNull("trackId") && it.isNotEmpty() }
                     ?: firstFreeAbove(start, start + length)
                 val id = mint("c")
@@ -868,12 +868,12 @@ class FakeEngineBridge(context: Context) : EngineBridge {
                 timeline.put("background", command.getJSONObject("background"))
                 null
             }
-            else -> throw Refusal("invalid", "the in-memory engine does not apply $op")
+            else -> throw Refusal("invalid", "临时演示引擎不支持 $op")
         }
     }
 
     private fun Session.media(id: String): JSONObject =
-        media.objectsList().firstOrNull { it.getString("id") == id } ?: throw Refusal("refused", "that media is gone")
+        media.objectsList().firstOrNull { it.getString("id") == id } ?: throw Refusal("refused", "该素材已被移除")
 
     private fun Session.place(media: JSONObject, track: String, start: Double, length: Double): String {
         val id = mint("c")
@@ -903,7 +903,7 @@ class FakeEngineBridge(context: Context) : EngineBridge {
     private fun import(session: Session, file: String): String? {
         if (session.media.objectsList().any { it.getString("path") == file }) return null
         val source = File(file)
-        if (!source.exists()) throw Refusal("failed", "$file does not exist")
+        if (!source.exists()) throw Refusal("failed", "$file 不存在")
         val name = source.name
         val lower = name.lowercase()
         var kind = when {
@@ -923,7 +923,7 @@ class FakeEngineBridge(context: Context) : EngineBridge {
                     release()
                 }
             } catch (failure: Exception) {
-                Log.w(TAG, "could not probe $file", failure)
+                Log.w(TAG, "无法读取 $file 的信息", failure)
             }
         }
         val id = mint("m")
@@ -949,7 +949,7 @@ class FakeEngineBridge(context: Context) : EngineBridge {
             var frame = 0
             while (frame < total) {
                 if (synchronized(this) { cancelled.remove(job) }) {
-                    send(JSONObject().put("event", "export.failed").put("error", JSONObject().put("code", "cancelled").put("message", "The export was cancelled.")))
+                    send(JSONObject().put("event", "export.failed").put("error", JSONObject().put("code", "cancelled").put("message", "导出已取消。")))
                     return@thread
                 }
                 frame = min(total, frame + max(1, total / 60))
@@ -958,7 +958,7 @@ class FakeEngineBridge(context: Context) : EngineBridge {
             }
             if (source == null) {
                 send(JSONObject().put("event", "export.failed").put("error", JSONObject().put("code", "failed")
-                    .put("message", "The in-memory engine renders nothing; it copies the first video, and there is none.")))
+                    .put("message", "临时演示引擎只能复制首段视频，当前工程没有可复制的视频。")))
                 return@thread
             }
             try {
@@ -966,7 +966,7 @@ class FakeEngineBridge(context: Context) : EngineBridge {
                 File(source).copyTo(File(output), overwrite = true)
                 send(JSONObject().put("event", "export.done").put("output", output).put("width", width).put("height", height))
             } catch (failure: Exception) {
-                send(JSONObject().put("event", "export.failed").put("error", JSONObject().put("code", "failed").put("message", failure.message ?: "copy failed")))
+                send(JSONObject().put("event", "export.failed").put("error", JSONObject().put("code", "failed").put("message", failure.message ?: "复制失败")))
             }
         }
         return JSONObject().put("job", job).put("path", path).put("output", output)
@@ -981,10 +981,10 @@ class FakeEngineBridge(context: Context) : EngineBridge {
         private const val DOCUMENT = "fake-project.json"
         private const val MIN = 1.0 / 60
         private val FAKE_WORDS = listOf(
-            "This is what the in-memory engine heard.",
-            "Every line can be corrected before it is placed.",
-            "The real engine hears the clip's own sound.",
-            "Captions land over the clip as titles.",
+            "这是临时演示引擎生成的示例字幕。",
+            "放入时间线前可以逐行校对。",
+            "真实引擎会识别片段中的实际语音。",
+            "字幕将作为文字片段添加到时间线上。",
         )
     }
 }
@@ -1002,24 +1002,24 @@ private object FakeCatalogue {
 
     private val all: List<JSONObject> by lazy {
         listOf(
-            pkg("concat.blur", "Blur", "effect", "Blur", "Softens the picture.", param("radius", "Radius", 0.0, 50.0, 8.0, 1.0, "px")),
-            pkg("concat.zoom-blur", "Zoom blur", "effect", "Blur", "Streaks out from the centre.", param("amount", "Amount", 0.0, 1.0, 0.4)),
-            pkg("concat.glow", "Glow", "effect", "Light", "A bloom around bright parts.", param("strength", "Strength", 0.0, 2.0, 0.8), param("threshold", "Threshold", 0.0, 1.0, 0.6)),
-            pkg("concat.vignette", "Vignette", "effect", "Light", "Darkens the corners.", param("amount", "Amount", 0.0, 1.0, 0.5), param("softness", "Softness", 0.0, 1.0, 0.5)),
-            pkg("concat.shake", "Shake", "effect", "Motion", "A hand-held wobble.", param("strength", "Strength", 0.0, 1.0, 0.3), param("speed", "Speed", 0.1, 10.0, 2.0, 0.1, "Hz")),
-            pkg("concat.pixelate", "Pixelate", "effect", "Stylize", "Big square pixels.", param("size", "Size", 1.0, 100.0, 12.0, 1.0, "px", "int")),
-            pkg("concat.warm", "Warm", "filter", "Colour", "A golden cast.", param("intensity", "Intensity", 0.0, 1.0, 0.7)),
-            pkg("concat.cool", "Cool", "filter", "Colour", "A blue cast.", param("intensity", "Intensity", 0.0, 1.0, 0.7)),
-            pkg("concat.mono", "Mono", "filter", "Black and white", "No colour.", param("intensity", "Intensity", 0.0, 1.0, 1.0)),
-            pkg("concat.noir", "Noir", "filter", "Black and white", "Hard contrast, no colour.", param("intensity", "Intensity", 0.0, 1.0, 1.0)),
-            pkg("concat.vintage", "Vintage", "filter", "Film", "Faded, warm film.", param("intensity", "Intensity", 0.0, 1.0, 0.8)),
-            pkg("concat.echo", "Echo", "audio", "Space", "Repeats the sound.", param("delay", "Delay", 0.05, 1.0, 0.3, 0.01, "s"), param("feedback", "Feedback", 0.0, 0.9, 0.4)),
-            pkg("concat.reverb", "Reverb", "audio", "Space", "A room around the sound.", param("mix", "Mix", 0.0, 1.0, 0.3)),
-            pkg("concat.cross-fade", "Cross fade", "transition", "Basic", "One picture dissolves into the next."),
-            pkg("concat.dip-black", "Dip to black", "transition", "Basic", "Down to black and back up."),
-            pkg("concat.push", "Push", "transition", "Slide", "The next shot pushes this one out.", param("angle", "Direction", 0.0, 360.0, 0.0, 90.0, "°")),
-            pkg("concat.wipe", "Wipe", "transition", "Slide", "A line sweeps across.", param("softness", "Softness", 0.0, 1.0, 0.1)),
-            pkg("concat.zoom", "Zoom", "transition", "Zoom", "Punches into the next shot.", param("amount", "Amount", 0.0, 1.0, 0.5)),
+            pkg("concat.blur", "模糊", "effect", "模糊", "柔化画面。", param("radius", "半径", 0.0, 50.0, 8.0, 1.0, "px")),
+            pkg("concat.zoom-blur", "缩放模糊", "effect", "模糊", "从中心向外拉伸。", param("amount", "程度", 0.0, 1.0, 0.4)),
+            pkg("concat.glow", "辉光", "effect", "光影", "在明亮区域周围添加柔光。", param("strength", "强度", 0.0, 2.0, 0.8), param("threshold", "阈值", 0.0, 1.0, 0.6)),
+            pkg("concat.vignette", "暗角", "effect", "光影", "压暗画面四角。", param("amount", "程度", 0.0, 1.0, 0.5), param("softness", "柔和度", 0.0, 1.0, 0.5)),
+            pkg("concat.shake", "抖动", "effect", "运动", "模拟手持镜头的晃动。", param("strength", "强度", 0.0, 1.0, 0.3), param("speed", "速度", 0.1, 10.0, 2.0, 0.1, "Hz")),
+            pkg("concat.pixelate", "像素化", "effect", "风格化", "将画面变成方形像素。", param("size", "大小", 1.0, 100.0, 12.0, 1.0, "px", "int")),
+            pkg("concat.warm", "暖色", "filter", "色彩", "添加温暖的金黄色调。", param("intensity", "强度", 0.0, 1.0, 0.7)),
+            pkg("concat.cool", "冷色", "filter", "色彩", "添加偏蓝色调。", param("intensity", "强度", 0.0, 1.0, 0.7)),
+            pkg("concat.mono", "单色", "filter", "黑白", "移除色彩。", param("intensity", "强度", 0.0, 1.0, 1.0)),
+            pkg("concat.noir", "黑色电影", "filter", "黑白", "高对比度黑白风格。", param("intensity", "强度", 0.0, 1.0, 1.0)),
+            pkg("concat.vintage", "复古", "filter", "胶片", "褪色的暖调胶片风格。", param("intensity", "强度", 0.0, 1.0, 0.8)),
+            pkg("concat.echo", "回声", "audio", "空间", "重复播放声音。", param("delay", "延迟", 0.05, 1.0, 0.3, 0.01, "s"), param("feedback", "反馈", 0.0, 0.9, 0.4)),
+            pkg("concat.reverb", "混响", "audio", "空间", "为声音添加空间感。", param("mix", "混合", 0.0, 1.0, 0.3)),
+            pkg("concat.cross-fade", "交叉淡化", "transition", "基础", "前一画面逐渐溶入下一画面。"),
+            pkg("concat.dip-black", "淡入黑场", "transition", "基础", "淡至黑场，再切入下一画面。"),
+            pkg("concat.push", "推进", "transition", "滑动", "下一镜头将当前画面推出。", param("angle", "方向", 0.0, 360.0, 0.0, 90.0, "°")),
+            pkg("concat.wipe", "擦除", "transition", "滑动", "用移动边界切换画面。", param("softness", "柔和度", 0.0, 1.0, 0.1)),
+            pkg("concat.zoom", "缩放", "transition", "缩放", "放大并切入下一镜头。", param("amount", "程度", 0.0, 1.0, 0.5)),
         )
     }
 

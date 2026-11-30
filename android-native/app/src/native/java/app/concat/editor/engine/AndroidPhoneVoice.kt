@@ -48,12 +48,12 @@ internal class AndroidPhoneVoice(context: Context) : PhoneVoice {
             }
 
             override fun onError(utteranceId: String, errorCode: Int) {
-                waiting[utteranceId]?.complete("the phone's voice could not read this (error $errorCode)")
+                waiting[utteranceId]?.complete("手机语音服务朗读失败（错误 $errorCode）")
             }
 
             @Deprecated("Superseded by onError(String, Int)")
             override fun onError(utteranceId: String) {
-                waiting[utteranceId]?.complete("the phone's voice could not read this")
+                waiting[utteranceId]?.complete("手机语音服务无法朗读此内容")
             }
         })
     }
@@ -67,18 +67,18 @@ internal class AndroidPhoneVoice(context: Context) : PhoneVoice {
                 tts.setSpeechRate(rate)
                 tts.synthesizeToFile(text, Bundle(), File(path), id)
             }
-            if (queued != TextToSpeech.SUCCESS) return "the phone's voice would not take the text"
+            if (queued != TextToSpeech.SUCCESS) return "手机语音服务未接受文本"
             return try {
                 done.get(PIECE_SECONDS, TimeUnit.SECONDS)
             } catch (_: TimeoutException) {
-                "the phone's voice took over $PIECE_SECONDS seconds on one piece"
+                "手机语音服务处理单段内容超过 $PIECE_SECONDS 秒"
             }
         } finally {
             waiting.remove(id)
         }
     }
 
-    private fun engineName(): String = tts.defaultEngine ?: "unnamed engine"
+    private fun engineName(): String = tts.defaultEngine ?: "未命名语音引擎"
 
     private companion object {
         const val TAG = "concat-speech"

@@ -3,6 +3,7 @@
 
 package app.concat.editor.ui.editor
 
+import app.concat.editor.ui.builtinText
 import android.app.Application
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -89,7 +90,7 @@ class CatalogueViewModel(application: Application) : AndroidViewModel(applicatio
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
-                _ui.update { it.copy(loaded = true, error = error.message ?: "The catalogue would not load.") }
+                _ui.update { it.copy(loaded = true, error = error.message ?: "无法加载效果目录。") }
             }
         }
     }
@@ -98,7 +99,7 @@ class CatalogueViewModel(application: Application) : AndroidViewModel(applicatio
 }
 
 /** Which packages a sheet shows, and what it is called. */
-enum class Shelf(val title: String) { Effects("Effects"), Filters("Filters"), Transitions("Transitions") }
+enum class Shelf(val title: String) { Effects("效果"), Filters("滤镜"), Transitions("转场") }
 
 /** The package kinds a shelf offers for [clip]. */
 fun Shelf.kinds(clip: Clip?): List<String> = when (this) {
@@ -132,7 +133,7 @@ fun CatalogueSheet(shelf: Shelf, catalogue: CatalogueViewModel, editor: EditorVi
     val offered = state.packages.filter { it.kind in kinds }
     val shown = offered.filter { pkg ->
         (category == null || pkg.category == category) &&
-            (query.isBlank() || listOf(pkg.name, pkg.category, pkg.description).any { it.contains(query.trim(), ignoreCase = true) })
+            (query.isBlank() || listOf(pkg.name, pkg.category, pkg.description, builtinText(pkg.name), builtinText(pkg.category)).any { it.contains(query.trim(), ignoreCase = true) })
     }
     val categories = offered.map { it.category }.distinct().sorted()
 
@@ -140,8 +141,8 @@ fun CatalogueSheet(shelf: Shelf, catalogue: CatalogueViewModel, editor: EditorVi
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             SheetTitle(shelf.title)
             TabRow(selectedTabIndex = tab, containerColor = Color.Transparent) {
-                Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Browse") })
-                Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Adjust") }, enabled = clip != null)
+                Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("浏览") })
+                Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("调整") }, enabled = clip != null)
             }
             if (tab == 0) {
                 OutlinedTextField(
@@ -150,15 +151,15 @@ fun CatalogueSheet(shelf: Shelf, catalogue: CatalogueViewModel, editor: EditorVi
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     leadingIcon = { Icon(ConcatIcons.Search, contentDescription = null, modifier = Modifier.size(20.dp)) },
-                    placeholder = { Text("Search ${shelf.title.lowercase()}") },
+                    placeholder = { Text("搜索${shelf.title.lowercase()}") },
                 )
-                ChoiceChips(listOf<String?>(null) + categories, category, { it ?: "All" }) { category = it }
+                ChoiceChips(listOf<String?>(null) + categories, category, { it ?: "全部" }) { category = it }
                 when {
-                    !state.loaded -> SectionLabel("Loading...")
+                    !state.loaded -> SectionLabel("正在加载…")
                     state.error != null -> SectionLabel(state.error ?: "")
-                    shown.isEmpty() -> SectionLabel("Nothing matches.")
+                    shown.isEmpty() -> SectionLabel("没有匹配的结果。")
                 }
-                if (shelf != Shelf.Transitions && clip == null) SectionLabel("Select a clip to apply one.")
+                if (shelf != Shelf.Transitions && clip == null) SectionLabel("请先选择片段，再应用效果。")
                 LazyVerticalGrid(
                     columns = GridCells.Adaptive(92.dp),
                     modifier = Modifier.fillMaxWidth().heightIn(max = 440.dp),
@@ -167,7 +168,7 @@ fun CatalogueSheet(shelf: Shelf, catalogue: CatalogueViewModel, editor: EditorVi
                 ) {
                     for ((group, packages) in shown.groupBy { it.category }.toSortedMap()) {
                         item(span = { GridItemSpan(maxLineSpan) }, key = "header-$group") {
-                            Text(group, color = Palette.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp))
+                            Text(builtinText(group), color = Palette.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp))
                         }
                         items(packages, key = { it.id }) { pkg ->
                             PackageTile(pkg, enabled = clip != null || shelf == Shelf.Transitions) {
@@ -197,10 +198,10 @@ private fun PackageTile(pkg: PackageInfo, enabled: Boolean, onClick: () -> Unit)
                 .background(Color.hsv(hue, 0.45f, if (enabled) 0.55f else 0.3f)),
             contentAlignment = Alignment.Center,
         ) {
-            Text(pkg.name.take(2), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text(builtinText(pkg.name).take(2), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
         }
         Spacer(Modifier.height(4.dp))
-        Text(pkg.name, color = Palette.text, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+        Text(builtinText(pkg.name), color = Palette.text, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
     }
 }
 
@@ -208,7 +209,7 @@ private fun PackageTile(pkg: PackageInfo, enabled: Boolean, onClick: () -> Unit)
 @Composable
 private fun AdjustChain(clip: Clip?, kinds: List<String>, catalogue: CatalogueViewModel, editor: EditorViewModel) {
     if (clip == null) {
-        SectionLabel("Select a clip to adjust what is on it.")
+        SectionLabel("请选择需要调整的片段。")
         return
     }
     // (field, index in that chain, link): indices are the chain's own, as updateClip replaces it whole.
@@ -225,7 +226,7 @@ private fun AdjustChain(clip: Clip?, kinds: List<String>, catalogue: CatalogueVi
         }
     }.reversed()
     if (links.isEmpty()) {
-        SectionLabel("Nothing applied yet: pick one under Browse.")
+        SectionLabel("尚未应用效果，请先在浏览页选择。")
         return
     }
     LazyColumn(Modifier.fillMaxWidth().heightIn(max = 480.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -257,17 +258,17 @@ private fun LinkCard(clip: Clip, field: String, index: Int, link: AppliedEffect,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(pkg?.name ?: link.id, color = Palette.text, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Text(pkg?.name?.let(::builtinText) ?: link.id, color = Palette.text, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             if (adjustable) {
                 Switch(checked = enabled, onCheckedChange = {
                     enabled = it
                     send()
                 })
             }
-            if (removable) TextButton(onClick = { editor.removeLink(clip.id, field, index) }) { Text("Remove") }
+            if (removable) TextButton(onClick = { editor.removeLink(clip.id, field, index) }) { Text("移除") }
         }
         val params = pkg?.params?.filter { it.sliderable && adjustable }.orEmpty()
-        if (params.isEmpty()) SectionLabel(pkg?.description?.ifBlank { null } ?: "Nothing to adjust.")
+        if (params.isEmpty()) SectionLabel(pkg?.description?.ifBlank { null } ?: "没有可调整的内容。")
         for (param in params) {
             ParamControl(param, values[param.key] ?: param.default) {
                 values[param.key] = it
@@ -282,7 +283,7 @@ private fun LinkCard(clip: Clip, field: String, index: Int, link: AppliedEffect,
 private fun ParamControl(param: ParamInfo, value: Double, onChange: (Double) -> Unit) {
     when (param.type) {
         "bool" -> Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(param.label, color = Palette.text, fontSize = 13.sp, modifier = Modifier.weight(1f))
+            Text(builtinText(param.label), color = Palette.text, fontSize = 13.sp, modifier = Modifier.weight(1f))
             Switch(checked = value != 0.0, onCheckedChange = { onChange(if (it) 1.0 else 0.0) })
         }
         "enum" -> Column {
@@ -297,7 +298,7 @@ private fun ParamControl(param: ParamInfo, value: Double, onChange: (Double) -> 
             val step = if (param.type == "int") param.step.coerceAtLeast(1.0) else param.step
             val steps = if (step > 0) (((high - low) / step).roundToInt() - 1).coerceIn(0, 200) else 0
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(param.label, color = Palette.text, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                Text(builtinText(param.label), color = Palette.text, fontSize = 13.sp, modifier = Modifier.weight(1f))
                 val shown = if (param.type == "int" || step >= 1) "%.0f".format(value) else "%.2f".format(value)
                 Text("$shown${param.unit}", color = Palette.accent, fontSize = 12.sp)
             }

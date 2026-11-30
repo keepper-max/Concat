@@ -3,6 +3,7 @@
 
 package app.concat.editor.ui.editor
 
+import app.concat.editor.ui.builtinText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -37,14 +38,14 @@ import app.concat.editor.ui.Palette
 fun SheetTitle(text: String) = Text(text, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
 
 @Composable
-fun SectionLabel(text: String) = Text(text, color = Palette.muted, fontSize = 12.sp)
+fun SectionLabel(text: String) = Text(builtinText(text), color = Palette.muted, fontSize = 12.sp)
 
 /** One choice of a few, as chips in a row that scrolls when it must. */
 @Composable
 fun <T> ChoiceChips(options: List<T>, selected: T, label: (T) -> String, onSelect: (T) -> Unit) {
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for (option in options) {
-            FilterChip(selected = option == selected, onClick = { onSelect(option) }, label = { Text(label(option)) })
+            FilterChip(selected = option == selected, onClick = { onSelect(option) }, label = { Text(builtinText(label(option))) })
         }
     }
 }
@@ -59,9 +60,9 @@ fun <T> ChoiceChips(options: List<T>, selected: T, label: (T) -> String, onSelec
  */
 @Composable
 fun ModelFacts(model: ModelInfo) {
-    model.blurb.ifBlank { null }?.let { Text(it, color = Palette.muted, fontSize = 11.sp) }
+    model.blurb.ifBlank { null }?.let { Text(builtinText(it), color = Palette.muted, fontSize = 11.sp) }
     Text(sizeLabel(model.sizeBytes).replaceFirstChar { it.uppercase() }, color = Palette.muted, fontSize = 11.sp)
-    if (model.englishOnly) Text("English only", color = Palette.muted, fontSize = 11.sp)
+    if (model.englishOnly) Text("仅支持英语", color = Palette.muted, fontSize = 11.sp)
 }
 
 @Composable
@@ -73,7 +74,7 @@ fun ModelPicker(
     onDownload: (ModelInfo) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (models.isEmpty()) SectionLabel("No models on offer.")
+        if (models.isEmpty()) SectionLabel("没有可用模型。")
         for (model in models) {
             val picked = model.id == selected
             val downloading = downloads[model.id]
@@ -86,17 +87,17 @@ fun ModelPicker(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text(model.label, color = Palette.text, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                        Text(builtinText(model.label), color = Palette.text, fontSize = 14.sp, fontWeight = FontWeight.Medium)
                         ModelFacts(model)
                     }
                     Spacer(Modifier.width(8.dp))
                     when {
                         downloading != null -> Text(
-                            if (downloading.unpacking) "Unpacking" else "${(downloading.fraction * 100).toInt()}%",
+                            if (downloading.unpacking) "正在解压" else "${(downloading.fraction * 100).toInt()}%",
                             color = Palette.accent,
                             fontSize = 12.sp,
                         )
-                        !model.downloaded -> OutlinedButton(onClick = { onDownload(model) }) { Text("Download") }
+                        !model.downloaded -> OutlinedButton(onClick = { onDownload(model) }) { Text("下载") }
                         picked -> app.concat.editor.ui.components.ConcatIcon(app.concat.editor.ui.icons.ConcatIcons.Check, tint = Palette.accent, size = 20.dp)
                     }
                 }
@@ -118,6 +119,6 @@ fun JobProgress(stage: String, fraction: Float) {
         } else {
             LinearProgressIndicator(Modifier.fillMaxWidth())
         }
-        SectionLabel(if (fraction > 0f) "${stage.replaceFirstChar { it.uppercase() }} ${(fraction * 100).toInt()}%" else stage.replaceFirstChar { it.uppercase() })
+        SectionLabel(if (fraction > 0f) "${builtinText(stage)} ${(fraction * 100).toInt()}%" else builtinText(stage))
     }
 }

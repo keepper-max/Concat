@@ -30,15 +30,15 @@ fun EngineFailedScreen(failure: Throwable) {
             .padding(Spacing.xl),
         verticalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
-        Text("守密人 can't start", style = ConcatType.display, color = ConcatColors.fg)
+        Text("守密人剪辑器无法启动", style = ConcatType.display, color = ConcatColors.fg)
         Text(
             failure.message ?: failure.javaClass.simpleName,
             style = ConcatType.body,
             color = ConcatColors.fgMuted,
         )
         Text(
-            "Your projects are untouched. Reinstalling 守密人 usually fixes this; if it doesn't, " +
-                "please report it at github.com/keepper-max/Concat/issues with your phone's model.",
+            "你的工程没有被修改。重新安装通常可以解决此问题；如仍无法启动，" +
+                "请前往 shoumiren.online 反馈，并提供手机型号。",
             style = ConcatType.body,
             color = ConcatColors.fgMuted,
         )

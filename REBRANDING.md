@@ -51,3 +51,12 @@ Windows 构建兼容性：便携 Clang 开启 C++ 异常支持；LLVM 资源编�
 [构建 46371601742](https://github.com/keepper-max/Concat/actions/runs/46371601742) 使用源码 `2c46ef9922ad80b720c56a31ebbf14df72360d1f`，完整通过编译、启动、重复导出、旧 CPU 模拟与指令集扫描，生成 Windows x86_64 的 EXE 和 MSI 安装器。
 
 下载后验证 GitHub 产物 SHA-256、安装包各自哈希、产品版本 0.2.14、程序与安装器的 6 个尺寸 Logo，并确认 MSI 升级身份与 0.2.13 相同且版本递增。另核对程序内嵌欢迎文字和官网地址，以及移除入口的语言键已消失。安装包仍未签名，未在本机执行安装。
+## Android 中文版（0.2.14）
+
+Android 原生 Compose 界面已单独中文化，显示名称为“守密人剪辑器”，applicationId 保持 `io.github.keeppermax.shoumirencut`，品牌图标沿用用户原图。工程管理、编辑工具、字幕、配音、模型下载、导出与通知使用简体中文；内置效果、参数、模型和处理阶段的英文元数据仅在显示层翻译，JSON 协议、JNI、模型与效果 ID 不变。用户自定义名称保持原样。
+
+修复原 ASCII 文件名过滤器会将中文名称替换成下划线的问题；复制工程与导出统一保留 Unicode 字母、组合标记和数字，并过滤路径分隔符与控制字符。最近打开时间与默认工程日期使用中文显示。
+
+Release APK 仍必须包含真实 Rust 引擎；只生成 UI 的 FakeEngine 包不作为交付。最终编译、16 KB 页对齐和模拟器导出结果以 mobile.yml 的中文源码构建记录为准。
+
+Android 的长期发布签名存放在仓库以外的本机私密目录，不进入 Git。更换签名会影响覆盖升级，后续同 applicationId 的版本须沿用该签名。APK 分发前验证签名、applicationId、版本、原生引擎和 SHA-256。

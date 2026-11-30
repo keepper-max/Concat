@@ -78,7 +78,7 @@ private class NativePreview(private val preview: Preview) : PreviewBridge {
             val described = preview.attachSurface(window.toULong(), width.toUInt(), height.toUInt(), mode)
             Log.i("concat-preview", "attached ${width}x$height: $described")
         } catch (error: Exception) {
-            Log.e("concat-preview", "the surface would not attach", error)
+            Log.e("concat-preview", "无法连接预览画面", error)
         }
     }
 
@@ -88,7 +88,7 @@ private class NativePreview(private val preview: Preview) : PreviewBridge {
         try {
             preview.refresh()
         } catch (error: Exception) {
-            Log.e("concat-preview", "refresh failed", error)
+            Log.e("concat-preview", "刷新失败", error)
         }
     }
 
