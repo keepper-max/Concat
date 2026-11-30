@@ -452,6 +452,8 @@ jobs:
           workspaces: src
           key: ${{ matrix.target }}
           env-vars: CARGO CC CFLAGS CXX CMAKE RUST GGML ORT
+          cache-on-failure: true
+          cache-workspace-crates: true
 
       # Compiling the window's crate takes about 20 GB at its peak - measured,
       # 14 GB before any code is generated and 20 GB as the units are handed
@@ -1044,6 +1046,17 @@ jobs:
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: scripts/ci/smoke-windows.ps1 -Bundle "stage\守密人-$env:VERSION-windows-${{ matrix.arch }}"
+
+      # Preserve the staged payload even when a later emulator or packaging
+      # check fails, so diagnosing packaging never requires another full build.
+      - name: Preserve Windows payload
+        if: always() && matrix.platform == 'windows'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: shoumiren-windows-payload-${{ matrix.arch }}
+          path: stage/守密人-*-windows-${{ matrix.arch }}/**
+          if-no-files-found: ignore
+          retention-days: 7
 
       # The same, then `--version` under Intel's emulator posing as an Ivy
       # Bridge (#313). A step of its own, after the plain smoke test: in

@@ -23,9 +23,9 @@ $env:ORT_LIB_LOCATION = Join-Path $ToolRoot 'onnxruntime-shoumiren/lib'
 $env:ORT_PREFER_DYNAMIC_LINK = '1'
 $env:CC = 'clang-cl'
 $env:CXX = 'clang-cl'
+$env:CXXFLAGS = '/EHsc'
 $env:AR = 'llvm-lib'
 $env:RC = 'llvm-rc'
-$env:RC_PATH = Join-Path $llvm 'llvm-rc.exe'
 $env:CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER = Join-Path $llvm 'lld-link.exe'
 $env:CMAKE_GENERATOR = 'Ninja'
 $env:GGML_NATIVE = 'OFF'
@@ -40,6 +40,11 @@ $env:BINDGEN_EXTRA_CLANG_ARGS = ($includeDirs | ForEach-Object { '-isystem "' + 
 $env:TEMP = Join-Path $BuildRoot 'tmp'
 $env:TMP = $env:TEMP
 New-Item -ItemType Directory -Force -Path $BuildRoot, $env:TEMP | Out-Null
+$rcWrapper = Join-Path $BuildRoot 'rc-utf8.cmd'
+# llvm-rc needs /C 65001 even when the generated file has code_page(65001).
+# winresource adds this flag on Unix only, so supply it through a local wrapper.
+('@"' + (Join-Path $llvm 'llvm-rc.exe') + '" /C 65001 %*') | Set-Content -LiteralPath $rcWrapper -Encoding ascii
+$env:RC_PATH = $rcWrapper
 $toolchain = Join-Path $BuildRoot 'portable-msvc.cmake'
 $compilerPath = $llvm.Replace('\', '/')
 @"

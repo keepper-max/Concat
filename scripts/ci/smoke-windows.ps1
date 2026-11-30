@@ -34,6 +34,20 @@ param(
 $ErrorActionPreference = "Stop"
 
 $bundle = (Resolve-Path $Bundle).Path
+if ($Sde -and $bundle -match '[^\x00-\x7F]') {
+  # Intel SDE's launcher cannot start an application from a Unicode path.
+  # Test the same payload from an ASCII-only scratch folder; keep the
+  # product's display name and installer/staging paths unchanged.
+  $scratch = if ($env:RUNNER_TEMP) { $env:RUNNER_TEMP } else { [IO.Path]::GetTempPath() }
+  $asciiBundle = Join-Path $scratch ("shoumiren-sde-" + [guid]::NewGuid().ToString('N'))
+  if ($asciiBundle -match '[^\x00-\x7F]') { throw 'SDE needs an ASCII-only temporary directory' }
+  New-Item -ItemType Directory -Path $asciiBundle | Out-Null
+  Get-ChildItem -LiteralPath $bundle -Force | ForEach-Object {
+    Copy-Item -LiteralPath $_.FullName -Destination $asciiBundle -Recurse
+  }
+  Write-Host "SDE payload copied to $asciiBundle"
+  $bundle = $asciiBundle
+}
 $exe = Join-Path $bundle "concat.exe"
 if (-not (Test-Path $exe)) { throw "$exe is not there" }
 
