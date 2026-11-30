@@ -48,8 +48,11 @@ pub struct Language {
     pub name: String,
 }
 
-/// The code the interface starts in, and the language of the keys.
+/// The fallback language, and the language of the keys.
 pub const ENGLISH: &str = "en";
+
+/// The interface language when no preference has been saved.
+pub const DEFAULT: &str = "zh-Hans";
 
 /// The locales the app ships, as `(code, file)`. `en.json` is the
 /// inventory - every key, with its English - which is what a translator
