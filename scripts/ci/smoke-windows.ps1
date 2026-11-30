@@ -257,8 +257,8 @@ function Probe-Export($what, [hashtable]$extra, [switch]$mustLast) {
   foreach ($name in $extra.Keys) { $info.Environment[$name] = $extra[$name] }
   $started = Get-Date
   $process = [System.Diagnostics.Process]::Start($info)
-  $null = $process.StandardOutput.ReadToEndAsync()
-  $null = $process.StandardError.ReadToEndAsync()
+  $stdout = $process.StandardOutput.ReadToEndAsync()
+  $stderr = $process.StandardError.ReadToEndAsync()
   if (-not $process.WaitForExit(180 * 1000)) {
     $process.Kill($true)
     Write-Host ("  {0,-34} still running after 180 s" -f $what)
@@ -266,6 +266,12 @@ function Probe-Export($what, [hashtable]$extra, [switch]$mustLast) {
     return
   }
   $process.WaitForExit()
+  if ($process.ExitCode -ne 0) {
+    Write-Host ("  {0}: exited with 0x{1:X8}" -f $what, $process.ExitCode)
+    ($stdout.Result + $stderr.Result) -split "`n" |
+      Select-Object -Last 60 | ForEach-Object { Write-Host "  $_" }
+    Show-Log $started
+  }
   $log = Find-Log $started
   $lines = if ($log) { Get-Content $log.FullName } else { @() }
   $lost = @($lines | Where-Object { $_ -match "gave up its device" }).Count

@@ -2914,6 +2914,9 @@ impl Studio {
     /// read off disk.
     pub fn new(host: Host) -> Self {
         let prefs = Preferences::load(&host.dirs);
+        // Select the language before panes create translated defaults, so
+        // generated project names are recognised when choosing a free name.
+        i18n::select(prefs.locale.as_deref().unwrap_or(i18n::DEFAULT), &host.dirs);
         // The panels where the last session left them, while Settings says
         // to; a saved dock this build cannot read is the default instead.
         let saved = prefs.layout.as_ref().filter(|_| prefs.remembers_layout());
@@ -2940,9 +2943,6 @@ impl Studio {
         {
             concat_host::logs::set_level(level);
         }
-        // The words first, so everything published from here on is in
-        // the remembered language, or Simplified Chinese on first launch.
-        i18n::select(prefs.locale.as_deref().unwrap_or(i18n::DEFAULT), &host.dirs);
         let languages = i18n::languages(&host.dirs);
         let recents = projects::recents(&host.dirs.config);
         let text_presets = presets::all(&host.dirs);
