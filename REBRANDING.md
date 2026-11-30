@@ -60,3 +60,18 @@ Android 原生 Compose 界面已单独中文化，显示名称为“守密人剪
 Release APK 仍必须包含真实 Rust 引擎；只生成 UI 的 FakeEngine 包不作为交付。最终编译、16 KB 页对齐和模拟器导出结果以 mobile.yml 的中文源码构建记录为准。
 
 Android 的长期发布签名存放在仓库以外的本机私密目录，不进入 Git。更换签名会影响覆盖升级，后续同 applicationId 的版本须沿用该签名。APK 分发前验证签名、applicationId、版本、原生引擎和 SHA-256。
+
+## 安卓中文安装包验收（2026-11-30）
+
+Android 原生 Kotlin / Compose 界面已完成简体中文本地化，应用名为“守密人剪辑器”，applicationId 为 `io.github.keeppermax.shoumirencut`。效果、模型与进度的中文名称仅在显示层转换，协议字段、JNI 和功能 ID 保持不变；中文工程名与导出文件名不再被 ASCII 文件名过滤规则替换。
+
+修正 Android 冒烟脚本仍匹配旧中文品牌的问题，使其检查真实原生日志中的 `shoumirencut <version> starting`，保留启动、原生引擎、崩溃/卡死与导出检查。
+
+[构建 46452693456](https://github.com/keepper-max/Concat/actions/runs/46452693456) 使用源码 `f0f2b2cfc7495a818ec05bec15b89ee85f2ffd80`，arm64、x86_64 编译及 Android 11 / Android 15 模拟器启动、真实引擎导出检查全部通过。4 个原生库通过 16KB 页对齐检查。
+
+交付文件为 `shoumirencut-0.2.14-android-arm64.apk`，46,498,866 字节，版本 code 为 16777742，最低系统 Android 8.0（API 26）。使用独立长期发布签名，官方 apksig v2/v3 验证通过；重签前后的 AndroidManifest、资源、DEX 与原生库内容一致。签名私钥及密码独立保存在受限的本机存储中，不入代码库。
+
+APK SHA-256：`205a529d60e27d07d80cdfe0a626384d11f81ab5e621b5348bfcac5d87fb7cc4`。
+证书 SHA-256：`2b7098979aee6f32f430209c04b8b6f550327e972a6104a4594a19efa33c85f2`。
+
+本轮完成模拟器验证，尚未执行真实手机安装测试。x86_64 冒烟包不作为用户安装包分发。
