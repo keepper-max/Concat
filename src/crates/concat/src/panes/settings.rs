@@ -253,6 +253,37 @@ fn note_line(note: Option<server_edit::Note>) -> String {
     }
 }
 
+/// UI-only model words: IDs, downloads and speech-engine metadata stay unchanged.
+fn transcriber_words(id: &str, label: &str, blurb: &str) -> (String, String) {
+    match id {
+        "tiny.en" => (
+            t("settings.modelTinyEnglish"),
+            t("settings.modelTinyEnglishNote"),
+        ),
+        "tiny" => (
+            t("settings.modelTinyMultilingual"),
+            t("settings.modelTinyMultilingualNote"),
+        ),
+        "base.en" => (
+            t("settings.modelBaseEnglish"),
+            t("settings.modelBaseEnglishNote"),
+        ),
+        "base" => (
+            t("settings.modelBaseMultilingual"),
+            t("settings.modelBaseMultilingualNote"),
+        ),
+        "small.en" => (
+            t("settings.modelSmallEnglish"),
+            t("settings.modelSmallEnglishNote"),
+        ),
+        "small" => (
+            t("settings.modelSmallMultilingual"),
+            t("settings.modelSmallMultilingualNote"),
+        ),
+        _ => (label.to_owned(), blurb.to_owned()),
+    }
+}
+
 /// The models of a kind that are on disk, in the settings' order: the
 /// rows of a sheet's model list.
 pub fn installed(models: &[ModelState]) -> Vec<&ModelState> {
@@ -401,6 +432,11 @@ impl SettingsPane {
                     // on their way through `t`, the tree's through
                     // `I18n.lang`.
                     i18n::select(&language.code, &studio.host.dirs);
+                    for model in &mut self.transcribers {
+                        let (name, note) = transcriber_words(&model.id, &model.name, &model.note);
+                        model.name = name;
+                        model.note = note;
+                    }
                 }
                 studio.prefs.save(&studio.host.dirs);
             }
@@ -1060,10 +1096,11 @@ impl SettingsPane {
                 .map(|model| {
                     let (fetched, unpacking) =
                         downloading.get(&model.id).copied().unwrap_or((None, false));
+                    let (name, note) = transcriber_words(&model.id, &model.label, &model.blurb);
                     ModelState {
                         id: model.id.clone(),
-                        name: model.label.clone(),
-                        note: model.blurb.clone(),
+                        name,
+                        note,
                         megabytes: model.size_bytes as f32 / 1_000_000.0,
                         accuracy: if model.id.starts_with("tiny") {
                             2
