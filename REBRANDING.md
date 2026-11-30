@@ -27,6 +27,8 @@ Rust crate、模块、Kotlin namespace、JNI 符号、`concat` 可执行文件�
 
 本机已配置 H 盘便携环境：Rust/Cargo 1.93.1、LLVM/Clang 21.1.0、Windows SDK 10.0.26100、CMake 4.4.5、Ninja、FFmpeg 8.1.3 开发库及 ONNX Runtime 1.28.0。通过 `. ./scripts/enter-build-env.ps1` 载入，只影响当前 PowerShell 会话，不改全局 PATH。
 
-已通过 Rust 与 C++ 编译链接探针、CMake 原生编译探针及 `cargo check -p concat-media --locked`。已通过核心引擎 96 项单元测试与 2 项文档测试、工程文档模型 289 项测试、特效 78 项测试、文字渲染 82 项测试、后台工作进程 14 项测试；修复多行提示后另复验工程文件 16 项测试。`cargo fmt --check` 通过。完整工作区 Clippy 和其他平台安装包尚未验证。
+已通过 Rust 与 C++ 编译链接探针、CMake 原生编译探针、`cargo check -p concat-media --locked` 及完整应用的 `cargo check -p concat --locked`。已通过核心引擎 96 项单元测试与 2 项文档测试、工程文档模型 289 项测试、特效 78 项测试、文字渲染 82 项测试、后台工作进程 14 项测试；修复多行提示后另复验工程文件 16 项测试。`cargo fmt --check` 通过。完整工作区 Clippy 和其他平台安装包尚未验证。
 
 本机未安装 Inno Setup/WiX。Windows 安装包使用 GitHub Actions 的现有工具构建；该流程在打包前检查程序启动、视频导出和旧 CPU 兼容性。安装包构建与冒烟验证结果见实际运行记录。
+
+Windows 构建兼容性：便携 Clang 开启 C++ 异常支持；LLVM 资源编译器通过 UTF-8 包装器读取中文品牌文字。Intel SDE 无法表示当前代码页之外的路径字符，冒烟测试对同一程序使用 ASCII 临时副本；已用含代码页外字符的路径复现其启动错误，并验证 ASCII 路径可以运行。云端保留已通过普通启动/导出测试的 Windows 中间产物，并在失败时缓存构建结果。
