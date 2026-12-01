@@ -64,6 +64,10 @@ on:
         type: choice
         options: [both, arm64, x86_64]
         default: both
+      publish_macos:
+        description: Upload tested Mac DMGs to the existing version release
+        type: boolean
+        default: false
       ref:
         description: The ref to build (main when empty)
         type: string
@@ -82,6 +86,10 @@ on:
         description: Architecture for a Mac-only build (both, arm64, x86_64)
         type: string
         default: both
+      publish_macos:
+        description: Upload tested Mac DMGs to the existing version release
+        type: boolean
+        default: false
       ref:
         description: The ref to build, when it is not the one this runs on
         type: string
@@ -146,6 +154,8 @@ env:
 jobs:
   app:
     name: ${{ matrix.platform }}-${{ matrix.arch }}
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       # Manual Windows builds reuse exactly the same dependencies, smoke tests
@@ -711,6 +721,40 @@ jobs:
         timeout-minutes: 10
         run: scripts/ci/smoke-macos.sh shoumirencut.app
 
+      # Optional manual delivery after all bundle tests. This uses the release
+      # service when the Actions artifact endpoint is unavailable; it never
+      # replaces an installer or creates a new release.
+      - name: Publish tested macOS installer
+        if: matrix.platform == 'macos' && inputs.publish_macos
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ steps.version.outputs.version }}
+          MAC_ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          dmg="stage/shoumirencut-${VERSION}-macos-${MAC_ARCH}.dmg"
+          test -f "$dmg"
+          gh release view "$VERSION" --json tagName --jq .tagName
+          gh release upload "$VERSION" "$dmg"
+          export MAC_DMG_PATH="$dmg"
+          export MAC_SOURCE_COMMIT="$(git rev-parse HEAD)"
+          python3 - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          f = Path(os.environ['MAC_DMG_PATH'])
+          digest = hashlib.sha256()
+          with f.open('rb') as stream:
+              for chunk in iter(lambda: stream.read(1024 * 1024), b''):
+                  digest.update(chunk)
+          info = {'file': f.name, 'bytes': f.stat().st_size,
+                  'sha256': digest.hexdigest(), 'arch': os.environ['MAC_ARCH'],
+                  'sourceCommit': os.environ['MAC_SOURCE_COMMIT'],
+                  'workflowCommit': os.environ['GITHUB_SHA'],
+                  'run': int(os.environ['GITHUB_RUN_ID'])}
+          print('MACOS_RELEASE_INFO=' + json.dumps(info, sort_keys=True))
+          PY
+
       # ── Package: Linux ─────────────────────────────────────────────────
       # The binary, the FFmpeg runtime libraries it loads from lib/ beside
       # it (the rpath above), a desktop entry and an icon, in one folder.
@@ -1172,6 +1216,7 @@ jobs:
         run: Remove-Item -Force -DeleteKey "Cert:\CurrentUser\My\$env:SIGNING_THUMBPRINT"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        continue-on-error: ${{ matrix.platform == 'macos' && inputs.publish_macos }}
         with:
           name: shoumirencut-${{ matrix.platform }}-${{ matrix.arch }}
           path: stage/*

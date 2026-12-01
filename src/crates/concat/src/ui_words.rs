@@ -875,10 +875,11 @@ pub(crate) fn builtin(text: &str) -> &str {
 
 /// Only the exact default timeline naming pattern is adapted for display.
 pub(crate) fn timeline_name(text: &str) -> String {
-    if let Some(number) = text.strip_prefix("Timeline ") {
-        if !number.is_empty() && number.bytes().all(|b| b.is_ascii_digit()) {
-            return format!("时间线 {number}");
-        }
+    if let Some(number) = text.strip_prefix("Timeline ")
+        && !number.is_empty()
+        && number.bytes().all(|b| b.is_ascii_digit())
+    {
+        return format!("时间线 {number}");
     }
     text.to_owned()
 }

@@ -147,7 +147,7 @@ impl Studio {
                         set_words(text, value.to_owned(), caret);
                         let first = value.lines().next().unwrap_or("").trim().to_owned();
                         clip.name = if first.is_empty() {
-                            i18n::display("Title").into()
+                            i18n::display("Title")
                         } else {
                             first
                         };
