@@ -38,6 +38,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
           VERSION: ${{ inputs.version }}
           MAC_ARCH: ${{ inputs.arch }}
+          MACOS_APP_MINIMUM: ${{ inputs.arch == 'arm64' && '15.0' || '14.0' }}
           EXPECTED_SHA: ${{ inputs.sha256 }}
         run: |
           set -euo pipefail
@@ -59,13 +60,13 @@ jobs:
           test -s "$app/Contents/Resources/LICENSE"
           test -s "$app/Contents/Resources/THIRD_PARTY_NOTICES.md"
           test "$(plutil -extract CFBundleDisplayName raw -o - "$app/Contents/Info.plist")" = 守密人剪辑器
-          test "$(plutil -extract LSMinimumSystemVersion raw -o - "$app/Contents/Info.plist")" = 14.0
+          test "$(plutil -extract LSMinimumSystemVersion raw -o - "$app/Contents/Info.plist")" = "$MACOS_APP_MINIMUM"
           lazy=()
           if [ "$MAC_ARCH" = x86_64 ]; then
             lazy=(--lazy Contents/Frameworks/libonnxruntime.dylib)
           fi
           mkdir -p "$RUNNER_TEMP/isolated-cwd"
           cd "$RUNNER_TEMP/isolated-cwd"
-          "$GITHUB_WORKSPACE/scripts/ci/check-min-os.sh" "$app" 14.0 --enforce ${lazy[@]+"${lazy[@]}"}
+          "$GITHUB_WORKSPACE/scripts/ci/check-min-os.sh" "$app" "$MACOS_APP_MINIMUM" --enforce ${lazy[@]+"${lazy[@]}"}
           PATH=/usr/bin:/bin:/usr/sbin:/sbin "$GITHUB_WORKSPACE/scripts/ci/smoke-macos.sh" "$app"
           echo "Mounted installer passed: $file ($EXPECTED_SHA)"
