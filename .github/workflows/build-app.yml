@@ -59,6 +59,11 @@ on:
         description: Build only the Apple silicon and Intel macOS installers
         type: boolean
         default: false
+      macos_arch:
+        description: Architecture for a Mac-only build
+        type: choice
+        options: [both, arm64, x86_64]
+        default: both
       ref:
         description: The ref to build (main when empty)
         type: string
@@ -73,6 +78,10 @@ on:
         description: Build only the Apple silicon and Intel macOS installers
         type: boolean
         default: false
+      macos_arch:
+        description: Architecture for a Mac-only build (both, arm64, x86_64)
+        type: string
+        default: both
       ref:
         description: The ref to build, when it is not the one this runs on
         type: string
@@ -144,7 +153,11 @@ jobs:
       matrix:
         include: >-
           ${{ fromJSON(inputs.macos_only
-            && '[{"platform":"macos","arch":"arm64","os":"macos-15","target":"aarch64-apple-darwin"},{"platform":"macos","arch":"x86_64","os":"macos-15-intel","target":"x86_64-apple-darwin"}]'
+            && (inputs.macos_arch == 'arm64'
+              && '[{"platform":"macos","arch":"arm64","os":"macos-15","target":"aarch64-apple-darwin"}]'
+              || inputs.macos_arch == 'x86_64'
+              && '[{"platform":"macos","arch":"x86_64","os":"macos-15-intel","target":"x86_64-apple-darwin"}]'
+              || '[{"platform":"macos","arch":"arm64","os":"macos-15","target":"aarch64-apple-darwin"},{"platform":"macos","arch":"x86_64","os":"macos-15-intel","target":"x86_64-apple-darwin"}]')
             || inputs.windows_only
             && '[{"platform":"windows","arch":"x86_64","os":"windows-2022","target":"x86_64-pc-windows-msvc","ffmpeg":"win64","ort":"win-x64","llvm":"win64","vc":"x64","inno":"x64compatible","wix":"x64","ggml":"variants"}]'
             || '[{"platform":"macos","arch":"arm64","os":"macos-15","target":"aarch64-apple-darwin"},{"platform":"macos","arch":"x86_64","os":"macos-15-intel","target":"x86_64-apple-darwin"},{"platform":"linux","arch":"x86_64","os":"ubuntu-22.04","target":"x86_64-unknown-linux-gnu","ffmpeg":"linux64","ort":"x64","nfpm":"amd64","appimage":"x86_64","ggml":"variants"},{"platform":"linux","arch":"aarch64","os":"ubuntu-22.04-arm","target":"aarch64-unknown-linux-gnu","ffmpeg":"linuxarm64","ort":"aarch64","nfpm":"arm64","appimage":"aarch64"},{"platform":"windows","arch":"x86_64","os":"windows-2022","target":"x86_64-pc-windows-msvc","ffmpeg":"win64","ort":"win-x64","llvm":"win64","vc":"x64","inno":"x64compatible","wix":"x64","ggml":"variants"}]') }}
