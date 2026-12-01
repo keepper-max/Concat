@@ -55,6 +55,10 @@ on:
         description: Build only the Windows x64 installers
         type: boolean
         default: true
+      macos_only:
+        description: Build only the Apple silicon and Intel macOS installers
+        type: boolean
+        default: false
       ref:
         description: The ref to build (main when empty)
         type: string
@@ -63,6 +67,10 @@ on:
     inputs:
       windows_only:
         description: Build only the Windows x64 installers
+        type: boolean
+        default: false
+      macos_only:
+        description: Build only the Apple silicon and Intel macOS installers
         type: boolean
         default: false
       ref:
@@ -135,7 +143,9 @@ jobs:
       # and installer steps as releases, without starting the other platforms.
       matrix:
         include: >-
-          ${{ fromJSON(inputs.windows_only
+          ${{ fromJSON(inputs.macos_only
+            && '[{"platform":"macos","arch":"arm64","os":"macos-15","target":"aarch64-apple-darwin"},{"platform":"macos","arch":"x86_64","os":"macos-15-intel","target":"x86_64-apple-darwin"}]'
+            || inputs.windows_only
             && '[{"platform":"windows","arch":"x86_64","os":"windows-2022","target":"x86_64-pc-windows-msvc","ffmpeg":"win64","ort":"win-x64","llvm":"win64","vc":"x64","inno":"x64compatible","wix":"x64","ggml":"variants"}]'
             || '[{"platform":"macos","arch":"arm64","os":"macos-15","target":"aarch64-apple-darwin"},{"platform":"macos","arch":"x86_64","os":"macos-15-intel","target":"x86_64-apple-darwin"},{"platform":"linux","arch":"x86_64","os":"ubuntu-22.04","target":"x86_64-unknown-linux-gnu","ffmpeg":"linux64","ort":"x64","nfpm":"amd64","appimage":"x86_64","ggml":"variants"},{"platform":"linux","arch":"aarch64","os":"ubuntu-22.04-arm","target":"aarch64-unknown-linux-gnu","ffmpeg":"linuxarm64","ort":"aarch64","nfpm":"arm64","appimage":"aarch64"},{"platform":"windows","arch":"x86_64","os":"windows-2022","target":"x86_64-pc-windows-msvc","ffmpeg":"win64","ort":"win-x64","llvm":"win64","vc":"x64","inno":"x64compatible","wix":"x64","ggml":"variants"}]') }}
     runs-on: ${{ matrix.os }}
@@ -555,8 +565,9 @@ jobs:
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0">
           <dict>
-            <key>CFBundleName</key><string>守密人</string>
-            <key>CFBundleDisplayName</key><string>守密人</string>
+            <key>CFBundleName</key><string>守密人剪辑器</string>
+            <key>CFBundleDisplayName</key><string>守密人剪辑器</string>
+            <key>CFBundleDevelopmentRegion</key><string>zh_CN</string>
             <key>CFBundleIdentifier</key><string>io.github.keeppermax.shoumirencut</string>
             <key>CFBundleVersion</key><string>${VERSION}</string>
             <key>CFBundleShortVersionString</key><string>${VERSION}</string>
@@ -568,7 +579,7 @@ jobs:
             <key>NSSupportsAutomaticGraphicsSwitching</key><true/>
             <key>LSApplicationCategoryType</key><string>public.app-category.video</string>
             <key>NSHumanReadableCopyright</key><string>AGPL-3.0-or-later. See THIRD_PARTY_NOTICES.md.</string>
-            <key>NSMicrophoneUsageDescription</key><string>守密人 records voiceovers from your microphone.</string>
+            <key>NSMicrophoneUsageDescription</key><string>守密人剪辑器需要使用麦克风录制配音。</string>
           </dict>
           </plist>
           PLIST
@@ -660,7 +671,7 @@ jobs:
           # "Resource busy" - Spotlight or XProtect still on the folder - and
           # that failed a whole bundle run. Tried again, a few seconds apart.
           for attempt in 1 2 3 4 5; do
-            if hdiutil create -volname 守密人 -srcfolder "$app" -ov -format UDZO "$dmg"; then
+            if hdiutil create -volname 守密人剪辑器 -srcfolder "$app" -ov -format UDZO "$dmg"; then
               break
             fi
             if [ "$attempt" = 5 ]; then
