@@ -1,0 +1,65 @@
+name: Validate macOS installers
+
+on:
+  workflow_dispatch:
+    inputs:
+      arch:
+        description: Mac processor architecture
+        type: choice
+        options: [arm64, x86_64]
+        required: true
+      version:
+        description: Existing numeric release tag
+        type: string
+        default: "0.2.16"
+        required: true
+      sha256:
+        description: Expected installer SHA-256
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  installer:
+    name: Mounted DMG (${{ inputs.arch }})
+    runs-on: ${{ inputs.arch == 'arm64' && 'macos-15' || 'macos-15-intel' }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Download and validate mounted installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ inputs.version }}
+          MAC_ARCH: ${{ inputs.arch }}
+          EXPECTED_SHA: ${{ inputs.sha256 }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$EXPECTED_SHA" =~ ^[[:xdigit:]]{64}$ ]]
+          case "$MAC_ARCH" in arm64|x86_64) ;; *) exit 2 ;; esac
+          file="shoumirencut-${VERSION}-macos-${MAC_ARCH}.dmg"
+          into="$RUNNER_TEMP/installer"
+          mount="$RUNNER_TEMP/installer-image"
+          mkdir -p "$into" "$mount"
+          gh release download "$VERSION" -p "$file" --dir "$into"
+          printf '%s  %s\n' "$EXPECTED_SHA" "$into/$file" | shasum -a 256 -c -
+          hdiutil verify "$into/$file"
+          hdiutil attach "$into/$file" -readonly -nobrowse -mountpoint "$mount"
+          trap 'hdiutil detach "$mount" || true' EXIT
+          app="$mount/shoumirencut.app"
+          test -x "$app/Contents/MacOS/shoumirencut"
+          test -s "$app/Contents/Resources/shoumirencut.icns"
+          test -s "$app/Contents/Resources/LICENSE"
+          test -s "$app/Contents/Resources/THIRD_PARTY_NOTICES.md"
+          test "$(plutil -extract CFBundleDisplayName raw "$app/Contents/Info.plist")" = 守密人剪辑器
+          test "$(plutil -extract LSMinimumSystemVersion raw "$app/Contents/Info.plist")" = 14.0
+          lazy=()
+          if [ "$MAC_ARCH" = x86_64 ]; then
+            lazy=(--lazy Contents/Frameworks/libonnxruntime.dylib)
+          fi
+          scripts/ci/check-min-os.sh "$app" 14.0 --enforce ${lazy[@]+"${lazy[@]}"}
+          scripts/ci/smoke-macos.sh "$app"
+          echo "Mounted installer passed: $file ($EXPECTED_SHA)"
