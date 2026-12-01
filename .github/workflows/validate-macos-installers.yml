@@ -54,8 +54,8 @@ jobs:
           test -s "$app/Contents/Resources/shoumirencut.icns"
           test -s "$app/Contents/Resources/LICENSE"
           test -s "$app/Contents/Resources/THIRD_PARTY_NOTICES.md"
-          test "$(plutil -extract CFBundleDisplayName raw "$app/Contents/Info.plist")" = 守密人剪辑器
-          test "$(plutil -extract LSMinimumSystemVersion raw "$app/Contents/Info.plist")" = 14.0
+          test "$(plutil -extract CFBundleDisplayName raw -o - "$app/Contents/Info.plist")" = 守密人剪辑器
+          test "$(plutil -extract LSMinimumSystemVersion raw -o - "$app/Contents/Info.plist")" = 14.0
           lazy=()
           if [ "$MAC_ARCH" = x86_64 ]; then
             lazy=(--lazy Contents/Frameworks/libonnxruntime.dylib)
