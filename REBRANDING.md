@@ -87,3 +87,22 @@ Android APK 使用与 0.2.14 相同的发布证书，版本 code 为 16777743，
 Windows EXE / MSI 版本元数据均为 0.2.15，MSI UpgradeCode 与 0.2.14 一致；安装器未做代码签名。此轮未在本机执行实际安装覆盖，云端启动与导出检查使用最终打包 payload。
 
 [正式发行 0.2.15](https://github.com/keepper-max/Concat/releases/tag/0.2.15) 仅包含已验证的 Windows x64 与 Android arm64 安装包、schema 2 更新清单、校验和及构建来源。裸数字标签受现有更新器支持，并避免触发 v* 标签的全平台自动发行。发布后匿名读取公开发行 API 和 manifest.json 成功，上传附件的字节大小与 SHA-256 均与本地一致。
+
+## 0.2.16 中文界面补全（2026-12-01）
+
+发行源码 `74d2fbe4ba93c8595a4964ee4e1afe4cdb1cb27d`。显示层加入 604 条中文映射，覆盖 476 条内置效果名称、分类、参数、选项与说明，并补齐保存状态、默认时间线、文字预设、模型说明和常见错误提示。分类索引、模型/插件 ID、协议字段与自定义内容保留原义；空时间线转场的保护性拒绝改用中文说明操作未执行、工程未改变。
+
+[Windows 构建 46566644213](https://github.com/keepper-max/Concat/actions/runs/46566644213) 的编译、窗口启动、真实引擎导出、旧 CPU 仿真、指令集扫描及 EXE/MSI 打包均通过。两安装器版本为 0.2.16，MSI UpgradeCode 与 0.2.15 相同，安装器仍未进行代码签名。
+
+[Android 构建 46566650460](https://github.com/keepper-max/Concat/actions/runs/46566650460) 的双架构编译、Android 11 / 15 模拟器启动与真实导出检查全部通过。APK 沿用此前发布证书，versionCode 为 16777744、最低 API 26；v2/v3 签名、重签前后 payload 一致性及 4 个原生库的 16KB 对齐通过，签后 DEX 包含新的中文报错和词典。
+
+本地最终 cargo check、格式和语言清单检查通过，3 项独立显示逻辑回归测试通过。本机欢迎页无障碍文本已确认简体中文；桌面交互验收被用户按 Esc 停止，因此未完成本机空时间线点击转场的界面复现，也未进行安卓真机测试。
+
+交付文件 SHA-256：
+- EXE（103,156,455 字节）：`2747ec2b4fa090c56fe21e389d048a4238c8c6ead34f5dd4d0f41762e9a945f7`
+- MSI（119,771,136 字节）：`e38068bf56ff135fb7cde1430fcc0dfee727565162161286a32d8cb7e6875b67`
+- APK（46,519,346 字节）：`0750fcf5f1b0ee8edc6c7379af98088dff9be939ed12ee756bf5b684e427ac96`
+
+[正式发行 0.2.16](https://github.com/keepper-max/Concat/releases/tag/0.2.16) 含三个安装包、schema 2 更新清单、校验和与构建来源。六个上传附件均逐项核验大小与 SHA-256；匿名发行 API 和 manifest.json 已确认可读取，清单与本地完全一致。
+
+专题站 https://cut.shoumiren.online 已同步 0.2.16，旧站保留可回滚；三安装包在服务器通过完整 SHA-256 核验，公网下载支持 Range，文件大小、首段字节及校验清单与本地一致。
