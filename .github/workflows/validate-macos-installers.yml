@@ -28,6 +28,10 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: |
+            scripts/ci
+            src/crates/concat-media/fixtures
       - name: Download and validate mounted installer
         env:
           GH_TOKEN: ${{ github.token }}
@@ -60,6 +64,8 @@ jobs:
           if [ "$MAC_ARCH" = x86_64 ]; then
             lazy=(--lazy Contents/Frameworks/libonnxruntime.dylib)
           fi
-          scripts/ci/check-min-os.sh "$app" 14.0 --enforce ${lazy[@]+"${lazy[@]}"}
-          scripts/ci/smoke-macos.sh "$app"
+          mkdir -p "$RUNNER_TEMP/isolated-cwd"
+          cd "$RUNNER_TEMP/isolated-cwd"
+          "$GITHUB_WORKSPACE/scripts/ci/check-min-os.sh" "$app" 14.0 --enforce ${lazy[@]+"${lazy[@]}"}
+          PATH=/usr/bin:/bin:/usr/sbin:/sbin "$GITHUB_WORKSPACE/scripts/ci/smoke-macos.sh" "$app"
           echo "Mounted installer passed: $file ($EXPECTED_SHA)"
