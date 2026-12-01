@@ -106,3 +106,18 @@ Windows EXE / MSI 版本元数据均为 0.2.15，MSI UpgradeCode 与 0.2.14 一�
 [正式发行 0.2.16](https://github.com/keepper-max/Concat/releases/tag/0.2.16) 含三个安装包、schema 2 更新清单、校验和与构建来源。六个上传附件均逐项核验大小与 SHA-256；匿名发行 API 和 manifest.json 已确认可读取，清单与本地完全一致。
 
 专题站 https://cut.shoumiren.online 已同步 0.2.16，旧站保留可回滚；三安装包在服务器通过完整 SHA-256 核验，公网下载支持 Range，文件大小、首段字节及校验清单与本地一致。
+
+
+## 0.2.16 macOS 发行：Intel 已上线
+
+Intel 芯片 DMG 已通过[构建与运行验证](https://github.com/keepper-max/Concat/actions/runs/46646525003)，以及[最终磁盘镜像验收](https://github.com/keepper-max/Concat/actions/runs/46669344271)。后者只检出检查脚本和测试素材，在独立工作目录、系统 PATH 下挂载实际下载的 DMG，检查应用结构、图标、许可证、中文名称、签名、依赖加载、窗口启动和真实视频导出。
+
+- 最低系统声明为 macOS 14，随包依赖已按此版本严格检查；运行测试使用 macOS 15，未另行进行 macOS 14 或实体 Mac 手工测试。
+- 程序源码为 `91a403416a86bb2d98cba062fc4eee65e5f73558`，打包工作流为 `28d84f0d592fff2976228717583561e417a95eb3`，两者分别记录在 `BUILD.json`；源码中的两处等价 Clippy 写法已在主线单独修正。
+- 安装包使用临时签名，未经 Apple 公证。用户首次打开可能需要在系统设置中允许，参见专题站安装说明。
+- Windows EXE/MSI 与安卓 APK 文件保持原样；发行更新清单保留既有模型信息，新增已验证的 Intel DMG。专题站已原子切换并保留旧站回滚副本，四份安装包的服务器完整 SHA-256、公网 Range 下载与校验清单一致性已核验。
+- [源码检查](https://github.com/keepper-max/Concat/actions/runs/46644207436)的 Linux 引擎测试及静态检查、Windows 测试、声音测试、格式/语言/模型检查通过；两项额外 Mac CI 因构建机容量取消，未宣称全量 CI 通过。
+
+Intel DMG：115,826,746 字节，SHA-256 `dba46c24ebf5df372118e77c6d04f27a765bb910978e6b7028ff7a1139bb8e38`。
+
+Apple 芯片版曾在严格检查中发现其媒体库要求 macOS 15；已将其系统声明与验收要求单独调整为 15，当前仍在构建，尚未列入正式下载。正式可用平台以专题站下载区为准。
