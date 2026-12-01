@@ -138,10 +138,12 @@ env:
   ORT_INTEL_MAC_VERSION: 1.23.2
   # WiX for the Windows .msi, as a dotnet tool, pinned by version.
   WIX_VERSION: 6.0.2
-  # Oldest macOS the bundles run on. Apple silicon Macs all run newer than
-  # this; it is the Intel floor. scripts/ci/check-min-os.sh lists every
-  # bundled library built for a newer one.
+  # Compiler baseline for our own code and FFmpeg. The app's actual floor
+  # is checked separately against all bundled runtime libraries.
   MACOSX_DEPLOYMENT_TARGET: "12.0"
+  # Bundled Homebrew media libraries require 14 even though our own code
+  # retains its older compiler baseline. Never advertise an older app floor.
+  MACOS_APP_MINIMUM: "14.0"
   # ggml (whisper.cpp's kernels) tunes itself to the machine it is built
   # on unless told otherwise, and these bundles run on other machines: a
   # runner with AVX-512 or SVE would leave a binary that faults on a CPU
@@ -567,6 +569,7 @@ jobs:
           rm -rf "$app"
           mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "$app/Contents/Frameworks"
           cp "src/target/${{ matrix.target }}/app/shoumirencut" "$app/Contents/MacOS/shoumirencut"
+          cp LICENSE THIRD_PARTY_NOTICES.md "$app/Contents/Resources/"
 
           # The icon set Apple wants: each size and its @2x twin.
           iconset=shoumirencut.iconset
@@ -597,7 +600,7 @@ jobs:
             <key>CFBundleExecutable</key><string>shoumirencut</string>
             <key>CFBundleIconFile</key><string>shoumirencut</string>
             <key>CFBundlePackageType</key><string>APPL</string>
-            <key>LSMinimumSystemVersion</key><string>${MACOSX_DEPLOYMENT_TARGET}</string>
+            <key>LSMinimumSystemVersion</key><string>${MACOS_APP_MINIMUM}</string>
             <key>NSHighResolutionCapable</key><true/>
             <key>NSSupportsAutomaticGraphicsSwitching</key><true/>
             <key>LSApplicationCategoryType</key><string>public.app-category.video</string>
@@ -636,13 +639,11 @@ jobs:
             lazy=(--lazy Contents/Frameworks/libonnxruntime.dylib)
           fi
 
-          # Every library in the bundle against the floor it declares. A
-          # warning for now: FFmpeg is built here for the floor, but the
-          # codec libraries it links are Homebrew's, built for the runner's
-          # macOS. ONNX Runtime is listed apart, with the macOS it
+          # Enforce the app's declared floor for every library loaded at
+          # launch. ONNX Runtime is listed apart, with the macOS it
           # needs: the app reads that same field before loading it, and on
           # an older one the AI features say so instead.
-          scripts/ci/check-min-os.sh "$app" "$MACOSX_DEPLOYMENT_TARGET" ${lazy[@]+"${lazy[@]}"}
+          scripts/ci/check-min-os.sh "$app" "$MACOS_APP_MINIMUM" --enforce ${lazy[@]+"${lazy[@]}"}
 
       # Signed with the repository's Developer ID when it has one, and
       # notarised so Gatekeeper opens it without a warning; ad-hoc signed
