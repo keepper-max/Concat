@@ -75,3 +75,15 @@ APK SHA-256：`205a529d60e27d07d80cdfe0a626384d11f81ab5e621b5348bfcac5d87fb7cc4`
 证书 SHA-256：`2b7098979aee6f32f430209c04b8b6f550327e972a6104a4594a19efa33c85f2`。
 
 本轮完成模拟器验证，尚未执行真实手机安装测试。x86_64 冒烟包不作为用户安装包分发。
+
+## 0.2.15 双平台发行（2026-12-01）
+
+语音转文字模型的桌面名称和说明接入本地化，切换语言后即时刷新显示。Windows 与 Android 均明确区分“仅英语”和“多语言，支持中文”，模型 ID、下载地址与识别引擎保持兼容。
+
+发行源码为 `7eea13038e9461e3ffb46eea6f1ba783c9246431`。[Windows 构建 46465131933](https://github.com/keepper-max/Concat/actions/runs/46465131933) 通过启动、导出、旧 CPU 仿真与指令集扫描；[Android 构建 46465253330](https://github.com/keepper-max/Concat/actions/runs/46465253330) 通过双架构编译及 Android 11 / 15 启动和导出检查。
+
+Android APK 使用与 0.2.14 相同的发布证书，版本 code 为 16777743，最低 API 26。v2/v3 签名、重签前后资源/DEX/原生代码一致性及 4 个原生库的 16KB 对齐均通过。文件大小 46,507,058 字节，SHA-256 为 `d716626fb59f8bd721aa307a90c2bc8da6ae7ed8684f39ea2a024fe3d441dc51`。未执行真实手机测试。
+
+Windows EXE / MSI 版本元数据均为 0.2.15，MSI UpgradeCode 与 0.2.14 一致；安装器未做代码签名。此轮未在本机执行实际安装覆盖，云端启动与导出检查使用最终打包 payload。
+
+[正式发行 0.2.15](https://github.com/keepper-max/Concat/releases/tag/0.2.15) 仅包含已验证的 Windows x64 与 Android arm64 安装包、schema 2 更新清单、校验和及构建来源。裸数字标签受现有更新器支持，并避免触发 v* 标签的全平台自动发行。发布后匿名读取公开发行 API 和 manifest.json 成功，上传附件的字节大小与 SHA-256 均与本地一致。
