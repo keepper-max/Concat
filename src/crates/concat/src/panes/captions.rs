@@ -320,7 +320,10 @@ impl CaptionsPane {
                     "captions: reading the subtitles in {} failed: {error}; no captions were placed",
                     crate::studio::file_name_of(&path.to_string_lossy())
                 );
-                self.message = tf("captions.couldNotReadSubtitles", &[&error]);
+                self.message = tf(
+                    "captions.couldNotReadSubtitles",
+                    &[&crate::i18n::error(&error.to_string())],
+                );
                 return;
             }
         };
@@ -402,7 +405,10 @@ impl CaptionsPane {
                 "captions: writing the subtitles to {} failed: {error}; nothing was exported",
                 crate::studio::file_name_of(&path.to_string_lossy())
             );
-            self.message = tf("captions.couldNotWriteSubtitles", &[&error]);
+            self.message = tf(
+                "captions.couldNotWriteSubtitles",
+                &[&crate::i18n::error(&error.to_string())],
+            );
             return;
         }
         log::info!(
@@ -707,7 +713,7 @@ impl CaptionsPane {
             }
             .into(),
             ready: !installed(&studio.settings.transcribers).is_empty(),
-            message: self.message.as_str().into(),
+            message: crate::i18n::error(&self.message).into(),
         }
     }
 }

@@ -54,6 +54,8 @@ use crate::doc_view;
 
 /// One look a title can be given.
 pub struct TextPreset {
+    /// Shipped preset metadata may be localized; user-defined names stay verbatim.
+    pub builtin: bool,
     /// Stable for ever; "default" is the plain title.
     pub id: String,
     pub name: String,
@@ -348,6 +350,7 @@ fn parse(text: &str, folder: Option<&Path>) -> Option<(i64, TextPreset)> {
     Some((
         order,
         TextPreset {
+            builtin: folder.is_none(),
             name: if file.name.trim().is_empty() {
                 id.clone()
             } else {

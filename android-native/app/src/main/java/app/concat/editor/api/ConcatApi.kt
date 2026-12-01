@@ -16,7 +16,10 @@ import org.json.JSONObject
 class Peaks(val min: FloatArray, val max: FloatArray, val perSecond: Float)
 
 /** A refusal from the API: its `code` ("refused", "notOpen", ...) and the sentence to show. */
-class ApiException(val code: String, override val message: String) : Exception(message)
+class ApiException(val code: String, message: String) : Exception(userFacingError(message)) {
+    val detail: String = message
+    override val message: String = userFacingError(detail)
+}
 
 /**
  * The API's requests as Kotlin calls, each one JSON object through

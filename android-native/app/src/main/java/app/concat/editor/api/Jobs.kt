@@ -51,7 +51,11 @@ class JobTracker(private val prefix: String, private val handle: (JSONObject) ->
 }
 
 /** An event's `error.message`, for a sentence on screen. */
-fun JSONObject.errorMessage(): String = optJSONObject("error")?.optString("message")?.ifBlank { null } ?: "操作未完成。"
+fun JSONObject.errorMessage(): String {
+    val original = optJSONObject("error")?.optString("message")?.ifBlank { null } ?: "操作未完成。"
+    android.util.Log.w("concat", "job error: $original")
+    return userFacingError(original)
+}
 
 /** Whether an event's error is the one a cancel ends a job with. */
 fun JSONObject.wasCancelled(): Boolean = optJSONObject("error")?.optString("code") == "cancelled"

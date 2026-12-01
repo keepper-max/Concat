@@ -1002,7 +1002,7 @@ impl SpeechPane {
             .into(),
             ready: !installed(&studio.settings.voices).is_empty(),
             estimate: self.estimate(studio).into(),
-            message: self.message.as_str().into(),
+            message: crate::i18n::error(&self.message).into(),
         }
     }
 }

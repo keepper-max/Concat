@@ -285,11 +285,17 @@ impl Studio {
     ) -> Option<String> {
         let (title, offset_y, font) = match self.text_presets.iter().find(|held| held.id == preset)
         {
-            Some(found) => (
-                found.style.clone(),
-                found.offset_y,
-                presets::install_font(&self.host.dirs, found),
-            ),
+            Some(found) => {
+                let mut title = found.style.clone();
+                if found.builtin && found.id == "default" {
+                    title.content = t("studio.newTitle");
+                }
+                (
+                    title,
+                    found.offset_y,
+                    presets::install_font(&self.host.dirs, found),
+                )
+            }
             None => (new_title_style(&self.prefs), None, None),
         };
         // Over the picture, not under it: the first free lane above every
@@ -598,7 +604,7 @@ impl Studio {
     pub fn apply_transition(&mut self, id: &str) {
         let label = Catalogue::builtin()
             .get(id)
-            .map(|package| package.manifest.effect.name.clone())
+            .map(|package| i18n::display(&package.manifest.effect.name))
             .unwrap_or_default();
         let duration = f64::from(TRANSITION_DURATION);
         let playhead = f64::from(self.playhead.max(0.0));

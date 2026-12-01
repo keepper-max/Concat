@@ -175,8 +175,8 @@ impl ModelState {
         let fetched = self.fetched.unwrap_or(0.0);
         ModelData {
             id: self.id.as_str().into(),
-            name: self.name.as_str().into(),
-            note: self.note.as_str().into(),
+            name: crate::i18n::display(&self.name).into(),
+            note: crate::i18n::display(&self.note).into(),
             size: format!("{total:.0} MB").into(),
             accuracy: self.accuracy,
             installed: self.installed,
@@ -419,7 +419,13 @@ impl SettingsPane {
                     .map(std::path::Path::to_path_buf)
                     .unwrap_or_else(|| concat_host::logs::folder(&studio.host.dirs));
                 if let Err(error) = platform::reveal(&target.to_string_lossy()) {
-                    studio.notify(&i18n::tf("settings.couldNotShowLog", &[&error]), true);
+                    studio.notify(
+                        &i18n::tf(
+                            "settings.couldNotShowLog",
+                            &[&crate::i18n::error(&error.to_string())],
+                        ),
+                        true,
+                    );
                 }
             }
             SettingsMsg::LanguageChanged(index) => {
@@ -689,7 +695,12 @@ impl SettingsPane {
                         self.version_choice = 0;
                         self.releases = releases;
                     }
-                    Err(error) => self.update_status = tf("settings.couldNotCheck", &[&error]),
+                    Err(error) => {
+                        self.update_status = tf(
+                            "settings.couldNotCheck",
+                            &[&crate::i18n::error(&error.to_string())],
+                        )
+                    }
                 }
             }
             SettingsMsg::VersionChosen(index) => {
@@ -1266,7 +1277,7 @@ impl SettingsPane {
             server_token_note: note_line(server_notes[2]).into(),
             server_pending: self.server_draft.pending(applied),
             server_can_apply: matches!(self.server_draft.plan(applied), Ok(Some(_))),
-            server_apply_error: self.server_apply_error.as_str().into(),
+            server_apply_error: crate::i18n::error(&self.server_apply_error).into(),
             server_status: self.server_status(studio).into(),
             server_state: match &studio.host.server {
                 Some(_) => 1,

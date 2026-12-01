@@ -37,6 +37,13 @@ export global I18n {
     pure callback lookup-upper(lang: string, key: string) -> string;
     lookup-upper(lang, key) => { return key; }
 
+    /// Display metadata without replacing its raw filter/selection identity.
+    pure callback display-word(lang: string, text: string) -> string;
+    display-word(lang, text) => { return text; }
+    public pure function display(text: string) -> string {
+        return display-word(lang, text);
+    }
+
     /// `key` in the active language.
     public pure function t(key: string) -> string {
         return lookup(lang, key);

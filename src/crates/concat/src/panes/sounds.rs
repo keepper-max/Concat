@@ -502,7 +502,7 @@ impl Studio {
                     .effects
                     .iter()
                     .filter_map(|id| catalogue.get(id))
-                    .map(|package| package.manifest.effect.name.clone())
+                    .map(|package| crate::i18n::display(&package.manifest.effect.name))
                     .collect();
                 VoiceCardData {
                     id: format!("style-{row}").into(),

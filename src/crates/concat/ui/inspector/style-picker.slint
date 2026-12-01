@@ -199,7 +199,7 @@ export component StylePicker inherits Rectangle {
                             // The writing, for a face made for one other
                             // than the Latin most of the list is in.
                             if !(preset.language == "Latin" || preset.language == "latin"): Text {
-                                text: preset.language;
+                                text: I18n.display(preset.language);
                                 color: Theme.fg-dim;
                                 font-size: Theme.fs-sm;
                                 vertical-alignment: center;

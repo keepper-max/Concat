@@ -45,6 +45,7 @@ mod keymap;
 mod meters;
 mod motion_tiles;
 mod platform;
+mod ui_words;
 /// What a backend's hooks say of the window, for safe start: it drew a
 /// frame, or the person used it. On a desktop `DropHandler` says it. See
 /// `start_watch`.
@@ -755,6 +756,7 @@ fn start(project: Option<std::path::PathBuf>, smoke: Smoke) -> Result<(), slint:
     {
         let words = app.global::<I18n>();
         words.on_lookup(|_, key| i18n::t(&key).into());
+        words.on_display_word(|_, text| i18n::display(&text).into());
         words.on_lookup1(|_, key, a| i18n::tf(&key, &[&a]).into());
         words.on_lookup2(|_, key, a, b| i18n::tf(&key, &[&a, &b]).into());
         // Uppercased here rather than in the tree: Slint has no text

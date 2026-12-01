@@ -1028,7 +1028,7 @@ impl Studio {
         };
         let name = Catalogue::builtin()
             .get(&cut.effect.package)
-            .map(|package| package.manifest.effect.name.clone())
+            .map(|package| i18n::display(&package.manifest.effect.name))
             .unwrap_or_else(|| label_of(&cut.effect.package));
         crate::ui::SelectedTransitionData {
             present: true,
@@ -1064,12 +1064,14 @@ impl Studio {
                         .iter()
                         .enumerate()
                         .map(|(index, at)| {
-                            param
-                                .labels
-                                .get(index)
-                                .cloned()
-                                .unwrap_or_else(|| format!("{at}"))
-                                .into()
+                            i18n::display(
+                                &param
+                                    .labels
+                                    .get(index)
+                                    .cloned()
+                                    .unwrap_or_else(|| format!("{at}")),
+                            )
+                            .into()
                         })
                         .collect();
                     let current = param
@@ -1079,7 +1081,7 @@ impl Studio {
                         .unwrap_or(0);
                     choices.push(crate::ui::TransitionChoiceData {
                         key: param.key.as_str().into(),
-                        label: param.label.as_str().into(),
+                        label: i18n::display(&param.label).into(),
                         options: ModelRc::new(VecModel::from(options)),
                         values: ModelRc::new(VecModel::from(
                             param.values.iter().map(|at| *at as f32).collect::<Vec<_>>(),
@@ -1098,7 +1100,7 @@ impl Studio {
                     knobs.push(AppliedParamData {
                         entry: 0,
                         key: param.key.as_str().into(),
-                        label: param.label.as_str().into(),
+                        label: i18n::display(&param.label).into(),
                         group: "".into(),
                         unit: param.unit.as_str().into(),
                         min: param.min as f32,
@@ -1231,7 +1233,7 @@ impl Studio {
                 .cut_in
                 .as_ref()
                 .and_then(|cut| Catalogue::builtin().get(&cut.effect.package))
-                .map(|package| package.manifest.effect.name.clone())
+                .map(|package| i18n::display(&package.manifest.effect.name))
                 .unwrap_or_default()
                 .into(),
             transition_duration: clip
@@ -1926,7 +1928,7 @@ impl Studio {
             .unwrap_or_else(|| "—".to_owned())
             .into();
         let timeline_name: SharedString = doc_view::sequence(self.doc())
-            .map(|sequence| sequence.name.as_str())
+            .map(|sequence| i18n::timeline_name(&sequence.name))
             .unwrap_or_default()
             .into();
         editor.set_project_name(self.project_name.as_str().into());
@@ -2003,7 +2005,11 @@ impl Studio {
                 .filter(|preset| {
                     query.is_empty()
                         || preset.name.to_lowercase().contains(&query)
+                        || i18n::display(&preset.name).to_lowercase().contains(&query)
                         || preset.language.to_lowercase().contains(&query)
+                        || i18n::display(&preset.language)
+                            .to_lowercase()
+                            .contains(&query)
                 })
                 .map(preset_card)
                 .collect(),
@@ -2011,8 +2017,10 @@ impl Studio {
         let picked = crate::panes::captions::caption_style_id(self);
         if let Some(preset) = self.text_presets.iter().find(|preset| preset.id == picked) {
             let styles = app.global::<crate::ui::CaptionStyles>();
-            if styles.get_current().id != preset.id.as_str() {
-                styles.set_current(preset_card(preset));
+            let card = preset_card(preset);
+            let current = styles.get_current();
+            if current.id != card.id || current.name != card.name {
+                styles.set_current(card);
             }
         }
         let editor = app.global::<Editor>();
@@ -2929,7 +2937,11 @@ pub(crate) fn preset_card(preset: &TextPreset) -> TextPresetData {
         .map_or(slint::Color::from_argb_u8(0, 0, 0, 0), doc_view::to_slint);
     TextPresetData {
         id: preset.id.as_str().into(),
-        name: preset.name.as_str().into(),
+        name: if preset.builtin {
+            i18n::display(&preset.name).into()
+        } else {
+            preset.name.as_str().into()
+        },
         language: preset.language.as_str().into(),
         sample: preset.sample.as_str().into(),
         family: preset.style.font_family.trim_matches('"').into(),

@@ -109,7 +109,7 @@ impl Default for ExportPane {
     fn default() -> Self {
         Self {
             open: false,
-            name: "Untitled".into(),
+            name: t("common.untitledProject"),
             folder: home_folder("Movies"),
             resolution: 2,
             rate: 0,
@@ -203,7 +203,13 @@ impl ExportPane {
                 if !self.written.is_empty()
                     && let Err(error) = platform::reveal(&self.written)
                 {
-                    studio.notify(&i18n::tf("export.couldNotShowFile", &[&error]), true);
+                    studio.notify(
+                        &i18n::tf(
+                            "export.couldNotShowFile",
+                            &[&crate::i18n::error(&error.to_string())],
+                        ),
+                        true,
+                    );
                 }
             }
             ExportMsg::Start => self.start(studio),
@@ -245,7 +251,13 @@ impl ExportPane {
             ExportMsg::Finished(Err(Halt::Failed(error))) => {
                 self.phase = ExportPhase::Failed;
                 self.message = error.clone();
-                studio.notify(&tf("export.exportFailed", &[&error]), true);
+                studio.notify(
+                    &tf(
+                        "export.exportFailed",
+                        &[&crate::i18n::error(&error.to_string())],
+                    ),
+                    true,
+                );
             }
         }
     }
@@ -747,7 +759,7 @@ impl ExportPane {
             } else {
                 slint::SharedString::new()
             },
-            message: self.message.as_str().into(),
+            message: crate::i18n::error(&self.message).into(),
             done_size: bytes(self.size_bytes(studio)).into(),
             empty: clips == 0,
         }

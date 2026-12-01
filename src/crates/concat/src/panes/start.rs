@@ -496,7 +496,13 @@ impl StartPane {
                     "project: making a project of the draft {} failed: {error}; nothing was made",
                     folder.display()
                 );
-                studio.notify(&tf("start.capcutImportFailed", &[&error]), true);
+                studio.notify(
+                    &tf(
+                        "start.capcutImportFailed",
+                        &[&crate::i18n::error(&error.to_string())],
+                    ),
+                    true,
+                );
             }
         }
     }
@@ -573,7 +579,7 @@ impl StartPane {
                     .collect::<Vec<_>>(),
             ))),
             busy: self.busy,
-            error: self.error.as_str().into(),
+            error: crate::i18n::error(&self.error).into(),
             dropped: self.dropped.len() as i32,
             query: self.query.as_str().into(),
             sort: self.sort,

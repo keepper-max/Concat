@@ -13,10 +13,9 @@
 //! yet reads in English rather than as a key, and adding a language is
 //! adding a file.
 //!
-//! Only the app's own interface is translated. Effects, filters,
-//! transitions and text presets are data: a package's words are the
-//! English its manifest carries, shipped or not, and no locale lists them,
-//! so the locales stay the size of the interface.
+//! Built-in effects, filters, transitions and preset labels are localized
+//! at display boundaries through `display`; manifests and identifiers
+//! remain unchanged. Custom package words are preserved when unknown.
 //!
 //! Two places hold locales. The ones the app ships live in `locales/` next
 //! to this crate's `src/` and are compiled in. Anyone can add or correct a
@@ -249,6 +248,39 @@ pub fn t(key: &str) -> String {
     translated(key)
         .or_else(|| english().by_key.get(key).cloned())
         .unwrap_or_else(|| key.to_owned())
+}
+
+/// Localize built-in display metadata while leaving stored IDs and custom content alone.
+pub fn display(text: &str) -> String {
+    if current() == "zh-Hans" {
+        let words = crate::ui_words::display(text);
+        if words != text {
+            return words;
+        }
+    }
+    english()
+        .by_text
+        .get(text)
+        .map(|key| t(key))
+        .unwrap_or_else(|| text.to_owned())
+}
+
+/// Adapt only the engine's default timeline naming pattern, never a custom label.
+pub fn timeline_name(text: &str) -> String {
+    if current() == "zh-Hans" {
+        crate::ui_words::timeline_name(text)
+    } else {
+        text.to_owned()
+    }
+}
+
+/// Engine failures are screen text here; their original details stay in diagnostics.
+pub fn error(text: &str) -> String {
+    if current() == "zh-Hans" {
+        crate::ui_words::error(text)
+    } else {
+        display(text)
+    }
 }
 
 /// The active language's line for `key`, if it has one.

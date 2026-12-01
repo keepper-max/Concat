@@ -18,13 +18,22 @@ impl Studio {
         } else {
             ToastKind::Done
         };
-        self.toast.raise(message, kind);
+        if failed {
+            log::warn!("notice detail: {message}");
+        }
+        let message = if failed {
+            i18n::error(message)
+        } else {
+            i18n::display(message)
+        };
+        self.toast.raise(&message, kind);
     }
 
     /// [`Studio::notify`] for something that worked, but not as well as it
     /// should: the work goes on, and the person may want the log.
     pub fn warn(&mut self, message: &str) {
-        self.toast.raise(message, ToastKind::Warning);
+        self.toast
+            .raise(&i18n::display(message), ToastKind::Warning);
     }
 
     // ── publishing ──
@@ -69,11 +78,11 @@ impl Studio {
     /// second and a half after every edit was all cost (#622).
     pub fn publish_status(&self, app: &App) {
         app.set_project_status(
-            if self.dirty {
+            i18n::display(if self.dirty {
                 "unsaved changes"
             } else {
                 "saved"
-            }
+            })
             .into(),
         );
         app.set_toast(ToastData {
@@ -248,7 +257,7 @@ impl Studio {
                 .filter_map(|id| Some((*id, doc.sequences.get(*id)?)))
                 .map(|(id, sequence)| TimelineTabData {
                     id: doc_view::text(id),
-                    name: sequence.name.as_str().into(),
+                    name: i18n::timeline_name(&sequence.name).into(),
                 })
                 .collect(),
         );
