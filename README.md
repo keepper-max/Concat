@@ -13,6 +13,8 @@
 
 功能继承自上游。当前正式版本为 **0.2.16**，安装包与 SHA-256 校验值见[专题站下载区](https://cut.shoumiren.online/#download)或[正式发行页](https://github.com/keepper-max/Concat/releases/tag/0.2.16)。下载区只显示已完成验证的平台版本。
 
+已提供 Windows x64、Android arm64、Mac Apple 芯片和 Mac Intel 芯片版本。Apple 芯片版需要 macOS 15 及以上，Intel 版需要 macOS 14 及以上；Mac 安装包未经苹果公证，首次打开操作见[安装说明](https://cut.shoumiren.online/guides/install/#macos)。
+
 ## 从源码运行
 
 需要 Rust 1.93.1（`src/rust-toolchain.toml` 已固定版本）、FFmpeg 7+ 开发库、CMake 和 C++ 编译器。Windows 需设置 `FFMPEG_DIR`，指向包含头文件、导入库与运行库的 FFmpeg shared 开发包。
